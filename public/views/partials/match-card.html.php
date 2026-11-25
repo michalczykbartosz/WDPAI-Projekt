@@ -16,6 +16,7 @@ $emptySlot = $match->isBye() ? $t('bracket.bye') : $t('bracket.tbd');
     <?php if ($canEnterResult($match)): ?>
         <button type="button" class="btn btn--secondary bracket__result-button"
                 data-result-match="<?= $match->id ?>"
+                data-legs="<?= $match->legsToWin ?>"
                 data-player1="<?= htmlspecialchars((string) $match->player1Name) ?>"
                 data-player2="<?= htmlspecialchars((string) $match->player2Name) ?>"><?= $t('result.enter') ?></button>
     <?php endif; ?>

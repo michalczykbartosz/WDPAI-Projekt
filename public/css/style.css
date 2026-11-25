@@ -902,6 +902,11 @@ dd {
     font-size: var(--text-sm);
 }
 
+.bracket__round-legs {
+    margin-top: calc(-1 * var(--space-xs));
+    font-size: var(--text-sm);
+}
+
 .bracket__result-button {
     margin-top: var(--space-sm);
 }

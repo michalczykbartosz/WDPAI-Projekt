@@ -22,6 +22,8 @@ final class TournamentValidator
         'starting_score',
         'finish_rule',
         'legs_to_win',
+        'semifinal_legs_to_win',
+        'final_legs_to_win',
         'starts_at',
         'registration_deadline',
     ];
@@ -52,6 +54,8 @@ final class TournamentValidator
             'starting_score' => $this->validateOption($input['starting_score'], Tournament::STARTING_SCORES),
             'finish_rule' => $this->validateFinishRule($input['finish_rule']),
             'legs_to_win' => $this->validateOption($input['legs_to_win'], Tournament::LEGS_TO_WIN_OPTIONS),
+            'semifinal_legs_to_win' => $this->validateOption($input['semifinal_legs_to_win'], Tournament::LEGS_TO_WIN_OPTIONS),
+            'final_legs_to_win' => $this->validateOption($input['final_legs_to_win'], Tournament::LEGS_TO_WIN_OPTIONS),
             'starts_at' => $this->validateStartsAt($input['starts_at'], $startsAt, $now),
             'registration_deadline' => $this->validateDeadline($input['registration_deadline'], $startsAt, $now),
         ]);

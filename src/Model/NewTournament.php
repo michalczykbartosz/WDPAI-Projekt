@@ -23,6 +23,8 @@ final readonly class NewTournament
         public int $startingScore,
         public FinishRule $finishRule,
         public int $legsToWin,
+        public int $semifinalLegsToWin,
+        public int $finalLegsToWin,
     ) {
     }
 }

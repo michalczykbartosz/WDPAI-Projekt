@@ -44,7 +44,8 @@ interface TournamentRepositoryInterface
      * Zapisuje mecze drabinki i rozstawienie graczy, a turniej przechodzi w status ongoing.
      * Zwraca false, gdy turniej nie jest już otwarty (np. drabinka powstała w międzyczasie).
      */
-    public function saveBracket(int $tournamentId, Bracket $bracket): bool;
+    /** @param array<int, int> $legsPerRound numer rundy => legi do wygrania meczu w tej rundzie */
+    public function saveBracket(int $tournamentId, Bracket $bracket, array $legsPerRound): bool;
 
     public function findMatch(int $matchId): ?GameMatch;
 

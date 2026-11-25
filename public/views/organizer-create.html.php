@@ -61,13 +61,16 @@ $selected = static fn (string $field, string $value): string => $old[$field] ===
         </select>
         <?= $fieldError('max_players') ?>
 
-        <label for="legs_to_win"><?= $t('organizer.legs_to_win') ?></label>
-        <select id="legs_to_win" name="legs_to_win" required<?= $invalidAttributes('legs_to_win') ?>>
-            <?php foreach ($legsToWinOptions as $legs): ?>
-                <option value="<?= (int) $legs ?>"<?= $selected('legs_to_win', (string) $legs) ?>><?= (int) $legs ?></option>
-            <?php endforeach; ?>
-        </select>
-        <?= $fieldError('legs_to_win') ?>
+        <p class="text-muted form-hint" id="legs-hint"><?= $t('organizer.legs_hint') ?></p>
+        <?php foreach (['legs_to_win' => 'organizer.legs_early', 'semifinal_legs_to_win' => 'organizer.legs_semifinal', 'final_legs_to_win' => 'organizer.legs_final'] as $legsField => $legsLabel): ?>
+            <label for="<?= $legsField ?>"><?= $t($legsLabel) ?></label>
+            <select id="<?= $legsField ?>" name="<?= $legsField ?>" required<?= $invalidAttributes($legsField) ?>>
+                <?php foreach ($legsToWinOptions as $legs): ?>
+                    <option value="<?= (int) $legs ?>"<?= $selected($legsField, (string) $legs) ?>><?= (int) $legs ?></option>
+                <?php endforeach; ?>
+            </select>
+            <?= $fieldError($legsField) ?>
+        <?php endforeach; ?>
     </fieldset>
 
     <fieldset>

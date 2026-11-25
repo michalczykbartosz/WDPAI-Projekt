@@ -37,6 +37,8 @@ final class TournamentController extends AppController
         'starting_score' => '501',
         'finish_rule' => 'double_out',
         'legs_to_win' => '3',
+        'semifinal_legs_to_win' => '5',
+        'final_legs_to_win' => '7',
         'starts_at' => '',
         'registration_deadline' => '',
     ];
@@ -357,7 +359,7 @@ final class TournamentController extends AppController
 
     /**
      * @param list<GameMatch> $matches
-     * @return list<array{number: int, label: string, matches: list<GameMatch>}>
+     * @return list<array{number: int, label: string, legsToWin: int, matches: list<GameMatch>}>
      */
     private function groupByRound(array $matches): array
     {
@@ -370,6 +372,7 @@ final class TournamentController extends AppController
             $rounds[$match->round] ??= [
                 'number' => $match->round,
                 'label' => $this->roundLabel($match->round, $totalRounds),
+                'legsToWin' => $match->legsToWin,
                 'matches' => [],
             ];
             $rounds[$match->round]['matches'][] = $match;

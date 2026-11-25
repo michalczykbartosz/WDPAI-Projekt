@@ -28,6 +28,21 @@ function open(button) {
         dialog.querySelector(`[data-player-name="${player}"]`).textContent = button.dataset['player' + player];
     }
 
+    // Liczba legów zależy od etapu turnieju (wczesne rundy / półfinał / finał)
+    const legsToWin = Number(button.dataset.legs);
+    const legsInfo = document.getElementById('result-legs-info');
+    legsInfo.textContent = legsInfo.dataset.template.replace('{legs}', String(legsToWin));
+
+    for (const select of [form.elements.score1, form.elements.score2]) {
+        const options = [new Option('—', '')];
+
+        for (let legs = 0; legs <= legsToWin; legs++) {
+            options.push(new Option(String(legs), String(legs)));
+        }
+
+        select.replaceChildren(...options);
+    }
+
     dialog.showModal();
 }
 

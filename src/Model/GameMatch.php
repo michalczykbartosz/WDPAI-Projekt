@@ -22,6 +22,7 @@ final readonly class GameMatch
         public ?int $winnerId,
         public MatchStatus $status,
         public ?DateTimeImmutable $playedAt,
+        public int $legsToWin = 3,
     ) {
     }
 

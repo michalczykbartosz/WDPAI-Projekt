@@ -52,9 +52,17 @@ final class BracketService
             throw new BracketGenerationException(BracketGenerationError::NotEnoughPlayers);
         }
 
+        $bracket = $this->generator->generate($playerIds);
+
+        // Każdy mecz dostaje liczbę legów swojego etapu (wczesne rundy / półfinał / finał)
+        $legsPerRound = [];
+        for ($round = 1; $round <= $bracket->rounds(); $round++) {
+            $legsPerRound[$round] = $tournament->legsToWinForRound($round, $bracket->rounds());
+        }
+
         // Repozytorium jeszcze raz sprawdza status pod blokadą – podwójne kliknięcie
         // nie utworzy dwóch drabinek.
-        if (!$this->tournaments->saveBracket($tournamentId, $this->generator->generate($playerIds))) {
+        if (!$this->tournaments->saveBracket($tournamentId, $bracket, $legsPerRound)) {
             throw new BracketGenerationException(BracketGenerationError::AlreadyGenerated);
         }
     }

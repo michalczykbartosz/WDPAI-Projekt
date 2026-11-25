@@ -48,6 +48,8 @@ final class TournamentCreationService
             TournamentValidator::parseInt($input['starting_score']),
             FinishRule::from($input['finish_rule']),
             TournamentValidator::parseInt($input['legs_to_win']),
+            TournamentValidator::parseInt($input['semifinal_legs_to_win']),
+            TournamentValidator::parseInt($input['final_legs_to_win']),
         );
 
         return $this->tournaments->create($tournament, $this->generateInviteCode());

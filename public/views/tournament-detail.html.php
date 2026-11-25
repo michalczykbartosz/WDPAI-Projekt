@@ -16,6 +16,13 @@
             <dt><?= $t('tournament.status') ?></dt>
             <dd><span class="badge badge--status-<?= $tournament->status->value ?>"><?= $t('status.' . $tournament->status->value) ?></span></dd>
 
+            <dt><?= $t('tournament.legs') ?></dt>
+            <dd><?= $t('tournament.legs_summary', [
+                'early' => $tournament->legsToWin,
+                'semifinal' => $tournament->semifinalLegsToWin,
+                'final' => $tournament->finalLegsToWin,
+            ]) ?></dd>
+
             <dt><?= $t('tournament.registered') ?></dt>
             <dd><span id="registered-count"><?= $tournament->registeredPlayers ?></span> / <?= $tournament->maxPlayers ?></dd>
         </dl>
@@ -75,6 +82,7 @@
             <?php foreach ($rounds as $round): ?>
                 <section class="bracket__round" aria-labelledby="round-<?= $round['number'] ?>">
                     <h3 id="round-<?= $round['number'] ?>"><?= htmlspecialchars($round['label']) ?></h3>
+                    <p class="text-muted bracket__round-legs"><?= $t('bracket.round_legs', ['legs' => $round['legsToWin']]) ?></p>
                     <?php foreach ($round['matches'] as $match): ?>
                         <?php require __DIR__ . '/partials/match-card.html.php'; ?>
                     <?php endforeach; ?>
@@ -93,7 +101,8 @@
             data-error-unknown="<?= $t('result.error.unknown') ?>">
         <form id="result-form" novalidate>
             <h2 id="result-dialog-title"><?= $t('result.title') ?></h2>
-            <p class="text-muted"><?= $t('result.legs_to_win', ['legs' => $tournament->legsToWin]) ?></p>
+            <p class="text-muted" id="result-legs-info"
+               data-template="<?= $t('result.legs_to_win', ['legs' => '{legs}']) ?>"></p>
             <p class="form-error" id="result-error" role="alert" tabindex="-1" hidden></p>
 
             <?php foreach ([1, 2] as $player): ?>
@@ -101,12 +110,8 @@
                     <legend data-player-name="<?= $player ?>"></legend>
 
                     <label for="score<?= $player ?>"><?= $t('result.legs') ?></label>
-                    <select id="score<?= $player ?>" name="score<?= $player ?>" required>
-                        <option value="">—</option>
-                        <?php for ($legs = 0; $legs <= $tournament->legsToWin; $legs++): ?>
-                            <option value="<?= $legs ?>"><?= $legs ?></option>
-                        <?php endfor; ?>
-                    </select>
+                    <!-- Opcje 0..liczba legów meczu wstawia match-result.js po wybraniu meczu -->
+                    <select id="score<?= $player ?>" name="score<?= $player ?>" required></select>
 
                     <label for="avg<?= $player ?>"><?= $t('result.avg3') ?></label>
                     <input type="text" inputmode="decimal" id="avg<?= $player ?>" name="avg<?= $player ?>" required

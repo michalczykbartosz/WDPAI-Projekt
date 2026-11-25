@@ -190,10 +190,12 @@ final class PdoTournamentRepository extends PdoRepository implements TournamentR
         $row = $this->fetchOne(<<<'SQL'
             INSERT INTO tournaments (
                 organizer_id, name, description, location, starts_at, registration_deadline,
-                max_players, starting_score, finish_rule, legs_to_win, invite_code, status
+                max_players, starting_score, finish_rule, legs_to_win, semifinal_legs_to_win, final_legs_to_win,
+                invite_code, status
             ) VALUES (
                 :organizer_id, :name, :description, :location, :starts_at, :registration_deadline,
-                :max_players, :starting_score, CAST(:finish_rule AS finish_rule), :legs_to_win, :invite_code, 'open'
+                :max_players, :starting_score, CAST(:finish_rule AS finish_rule), :legs_to_win, :semifinal_legs_to_win,
+                :final_legs_to_win, :invite_code, 'open'
             )
             RETURNING id
             SQL, [
@@ -207,6 +209,8 @@ final class PdoTournamentRepository extends PdoRepository implements TournamentR
             'starting_score' => $tournament->startingScore,
             'finish_rule' => $tournament->finishRule->value,
             'legs_to_win' => $tournament->legsToWin,
+            'semifinal_legs_to_win' => $tournament->semifinalLegsToWin,
+            'final_legs_to_win' => $tournament->finalLegsToWin,
             'invite_code' => $inviteCode,
         ]);
 
@@ -268,9 +272,9 @@ final class PdoTournamentRepository extends PdoRepository implements TournamentR
         });
     }
 
-    public function saveBracket(int $tournamentId, Bracket $bracket): bool
+    public function saveBracket(int $tournamentId, Bracket $bracket, array $legsPerRound): bool
     {
-        return $this->transaction(function () use ($tournamentId, $bracket): bool {
+        return $this->transaction(function () use ($tournamentId, $bracket, $legsPerRound): bool {
             $tournament = $this->fetchOne(
                 'SELECT status FROM tournaments WHERE id = :id FOR UPDATE',
                 ['id' => $tournamentId],
@@ -295,10 +299,10 @@ final class PdoTournamentRepository extends PdoRepository implements TournamentR
 
             foreach ($bracket->matches as $match) {
                 $this->execute(<<<'SQL'
-                    INSERT INTO matches (tournament_id, round, position, player1_id, player2_id, winner_id, status, played_at)
+                    INSERT INTO matches (tournament_id, round, position, player1_id, player2_id, winner_id, status, played_at, legs_to_win)
                     VALUES (
                         :tournament_id, :round, :position, :player1_id, :player2_id, :winner_id,
-                        CAST(:status AS match_status), CASE WHEN :is_bye THEN now() END
+                        CAST(:status AS match_status), CASE WHEN :is_bye THEN now() END, :legs_to_win
                     )
                     SQL, [
                     'tournament_id' => $tournamentId,
@@ -309,6 +313,7 @@ final class PdoTournamentRepository extends PdoRepository implements TournamentR
                     'winner_id' => $match->winnerId,
                     'status' => $match->isBye() ? MatchStatus::Finished->value : MatchStatus::Pending->value,
                     'is_bye' => $match->isBye() ? 'true' : 'false',
+                    'legs_to_win' => $legsPerRound[$match->round],
                 ]);
             }
 
@@ -346,6 +351,8 @@ final class PdoTournamentRepository extends PdoRepository implements TournamentR
             (int) $row['starting_score'],
             FinishRule::from($row['finish_rule']),
             (int) $row['legs_to_win'],
+            (int) $row['semifinal_legs_to_win'],
+            (int) $row['final_legs_to_win'],
             $row['invite_code'],
             TournamentStatus::from($row['status']),
             (int) $row['registered_players'],
@@ -380,6 +387,7 @@ final class PdoTournamentRepository extends PdoRepository implements TournamentR
             self::nullableInt($row['winner_id']),
             MatchStatus::from($row['status']),
             $row['played_at'] !== null ? new DateTimeImmutable($row['played_at']) : null,
+            (int) $row['legs_to_win'],
         );
     }
 }

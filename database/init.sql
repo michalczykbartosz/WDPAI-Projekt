@@ -41,6 +41,8 @@ CREATE TABLE tournaments (
     starting_score        SMALLINT          NOT NULL DEFAULT 501,
     finish_rule           finish_rule       NOT NULL DEFAULT 'double_out',
     legs_to_win           SMALLINT          NOT NULL DEFAULT 3,
+    semifinal_legs_to_win SMALLINT          NOT NULL DEFAULT 3,
+    final_legs_to_win     SMALLINT          NOT NULL DEFAULT 3,
     invite_code           CHAR(6)           NOT NULL,
     status                tournament_status NOT NULL DEFAULT 'draft',
     created_at            TIMESTAMPTZ       NOT NULL DEFAULT now(),
@@ -49,6 +51,8 @@ CREATE TABLE tournaments (
     CONSTRAINT tournaments_max_players_power_of_two CHECK (max_players IN (4, 8, 16, 32)),
     CONSTRAINT tournaments_starting_score_valid CHECK (starting_score IN (301, 501)),
     CONSTRAINT tournaments_legs_to_win_range CHECK (legs_to_win BETWEEN 1 AND 10),
+    CONSTRAINT tournaments_semifinal_legs_range CHECK (semifinal_legs_to_win BETWEEN 1 AND 10),
+    CONSTRAINT tournaments_final_legs_range CHECK (final_legs_to_win BETWEEN 1 AND 10),
     CONSTRAINT tournaments_deadline_before_start CHECK (registration_deadline <= starts_at),
     CONSTRAINT tournaments_invite_code_unique UNIQUE (invite_code),
     CONSTRAINT tournaments_invite_code_format CHECK (invite_code ~ '^[A-Z0-9]{6}$')
@@ -80,6 +84,7 @@ CREATE TABLE matches (
     player2_legs  SMALLINT,
     winner_id     BIGINT       REFERENCES users (id) ON DELETE RESTRICT,
     status        match_status NOT NULL DEFAULT 'pending',
+    legs_to_win   SMALLINT     NOT NULL DEFAULT 3,
     played_at     TIMESTAMPTZ,
     created_at    TIMESTAMPTZ  NOT NULL DEFAULT now(),
     updated_at    TIMESTAMPTZ  NOT NULL DEFAULT now(),
@@ -88,6 +93,7 @@ CREATE TABLE matches (
     CONSTRAINT matches_position_positive CHECK (position >= 1),
     CONSTRAINT matches_different_players CHECK (player1_id IS DISTINCT FROM player2_id OR player1_id IS NULL),
     CONSTRAINT matches_legs_non_negative CHECK (player1_legs >= 0 AND player2_legs >= 0),
+    CONSTRAINT matches_legs_to_win_range CHECK (legs_to_win BETWEEN 1 AND 10),
     CONSTRAINT matches_no_draw CHECK (player1_legs IS DISTINCT FROM player2_legs OR player1_legs IS NULL),
     CONSTRAINT matches_winner_is_player CHECK (winner_id IS NULL OR winner_id = player1_id OR winner_id = player2_id),
     CONSTRAINT matches_finished_consistent CHECK (

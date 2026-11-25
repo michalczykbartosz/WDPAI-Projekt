@@ -55,13 +55,14 @@ final class MatchResultService
             throw new MatchResultException(MatchResultError::NotPlayable);
         }
 
-        $errors = $this->validator->validate($input, $tournament->legsToWin, $tournament->finishRule);
+        // Liczba legów zależy od etapu turnieju i jest zapisana przy meczu
+        $errors = $this->validator->validate($input, $match->legsToWin, $tournament->finishRule);
 
         if ($errors !== []) {
-            throw new ValidationException($errors, ['legs' => $tournament->legsToWin]);
+            throw new ValidationException($errors, ['legs' => $match->legsToWin]);
         }
 
-        $outcome = $this->tournaments->saveMatchResult($matchId, $this->toResult($input, $tournament->legsToWin));
+        $outcome = $this->tournaments->saveMatchResult($matchId, $this->toResult($input, $match->legsToWin));
 
         return match ($outcome) {
             SaveMatchResultOutcome::Saved => false,

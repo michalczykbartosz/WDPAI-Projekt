@@ -24,6 +24,8 @@ final readonly class Tournament
         public int $startingScore,
         public FinishRule $finishRule,
         public int $legsToWin,
+        public int $semifinalLegsToWin,
+        public int $finalLegsToWin,
         public string $inviteCode,
         public TournamentStatus $status,
         public int $registeredPlayers = 0,
@@ -33,6 +35,20 @@ final readonly class Tournament
     public function format(): string
     {
         return $this->startingScore . ' ' . $this->finishRule->label();
+    }
+
+    /**
+     * Legi do wygrania meczu w danej rundzie. Etap liczymy od końca drabinki:
+     * ostatnia runda to finał, przedostatnia półfinały, wcześniejsze – wczesne rundy
+     * (pole legs_to_win). Przy 4 graczach drabinka zaczyna się więc od półfinałów.
+     */
+    public function legsToWinForRound(int $round, int $totalRounds): int
+    {
+        return match ($totalRounds - $round) {
+            0 => $this->finalLegsToWin,
+            1 => $this->semifinalLegsToWin,
+            default => $this->legsToWin,
+        };
     }
 
     public function isOwnedBy(int $userId): bool
