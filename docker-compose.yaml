@@ -25,10 +25,19 @@ services:
       DB_NAME: ${POSTGRES_DB}
       DB_USER: ${POSTGRES_USER}
       DB_PASSWORD: ${POSTGRES_PASSWORD}
+      APP_URL: ${APP_URL:-http://localhost:8080}
+      MAIL_HOST: ${MAIL_HOST:-mailpit}
+      MAIL_PORT: ${MAIL_PORT:-1025}
+      MAIL_USERNAME: ${MAIL_USERNAME:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      MAIL_ENCRYPTION: ${MAIL_ENCRYPTION:-}
+      MAIL_FROM_ADDRESS: ${MAIL_FROM_ADDRESS:-no-reply@dartarena.local}
+      MAIL_FROM_NAME: ${MAIL_FROM_NAME:-DartArena}
     volumes:
       - .:/app
     depends_on:
       - db
+      - mailpit
     networks:
       - pg-network
 

@@ -15,5 +15,8 @@
     },
     "scripts": {
         "test": "phpunit"
+    },
+    "require": {
+        "phpmailer/phpmailer": "^7.2"
     }
 }
