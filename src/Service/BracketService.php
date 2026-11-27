@@ -19,7 +19,7 @@ final class BracketService
 
     public function canGenerate(Tournament $tournament, int $organizerId): bool
     {
-        return $tournament->isOwnedBy($organizerId) && $tournament->status === TournamentStatus::Open;
+        return $tournament->isOwnedBy($organizerId) && $tournament->status->awaitsBracket();
     }
 
     /**
@@ -39,7 +39,7 @@ final class BracketService
             throw new BracketGenerationException(BracketGenerationError::NotOwner);
         }
 
-        if ($tournament->status !== TournamentStatus::Open) {
+        if (!$tournament->status->awaitsBracket()) {
             throw new BracketGenerationException(BracketGenerationError::AlreadyGenerated);
         }
 

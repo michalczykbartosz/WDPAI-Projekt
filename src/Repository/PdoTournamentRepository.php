@@ -272,6 +272,23 @@ final class PdoTournamentRepository extends PdoRepository implements TournamentR
         });
     }
 
+    public function closeExpiredRegistrations(): array
+    {
+        // Jedno zapytanie: zmienia tylko turnieje, które są jeszcze otwarte, więc
+        // ponowne uruchomienie (albo dwa naraz) niczego nie zamknie drugi raz
+        $rows = $this->fetchAll(<<<'SQL'
+            UPDATE tournaments
+            SET status = 'closed'
+            WHERE status = 'open' AND registration_deadline < now()
+            RETURNING id, name
+            SQL);
+
+        return array_map(
+            static fn (array $row): array => ['id' => (int) $row['id'], 'name' => $row['name']],
+            $rows,
+        );
+    }
+
     public function saveBracket(int $tournamentId, Bracket $bracket, array $legsPerRound): bool
     {
         return $this->transaction(function () use ($tournamentId, $bracket, $legsPerRound): bool {
@@ -280,7 +297,7 @@ final class PdoTournamentRepository extends PdoRepository implements TournamentR
                 ['id' => $tournamentId],
             );
 
-            if ($tournament === null || $tournament['status'] !== TournamentStatus::Open->value) {
+            if ($tournament === null || !TournamentStatus::from($tournament['status'])->awaitsBracket()) {
                 return false;
             }
 

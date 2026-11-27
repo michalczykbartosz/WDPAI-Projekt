@@ -1,7 +1,7 @@
 BEGIN;
 
 CREATE TYPE user_role AS ENUM ('PLAYER', 'ORGANIZER');
-CREATE TYPE tournament_status AS ENUM ('draft', 'open', 'ongoing', 'finished');
+CREATE TYPE tournament_status AS ENUM ('draft', 'open', 'closed', 'ongoing', 'finished');
 CREATE TYPE finish_rule AS ENUM ('double_out', 'single_out');
 CREATE TYPE match_status AS ENUM ('pending', 'finished');
 

@@ -25,7 +25,12 @@ use DateTimeImmutable;
 
 final class TournamentController extends AppController
 {
-    private const PUBLIC_STATUSES = [TournamentStatus::Open, TournamentStatus::Ongoing, TournamentStatus::Finished];
+    private const PUBLIC_STATUSES = [
+        TournamentStatus::Open,
+        TournamentStatus::Closed,
+        TournamentStatus::Ongoing,
+        TournamentStatus::Finished,
+    ];
     private const SEARCH_MAX_LENGTH = 100;
 
     /** Wartości startowe pustego formularza tworzenia turnieju. */

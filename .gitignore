@@ -7,3 +7,4 @@ node_modules/
 docker/data/
 /vendor/
 public/uploads/
+storage/

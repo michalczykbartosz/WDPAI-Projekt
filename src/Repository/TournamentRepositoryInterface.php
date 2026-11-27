@@ -44,6 +44,13 @@ interface TournamentRepositoryInterface
      * Zapisuje mecze drabinki i rozstawienie graczy, a turniej przechodzi w status ongoing.
      * Zwraca false, gdy turniej nie jest już otwarty (np. drabinka powstała w międzyczasie).
      */
+    /**
+     * Zamyka zapisy turniejów otwartych po terminie (status open → closed).
+     *
+     * @return list<array{id: int, name: string}> turnieje zamknięte w tym wywołaniu
+     */
+    public function closeExpiredRegistrations(): array;
+
     /** @param array<int, int> $legsPerRound numer rundy => legi do wygrania meczu w tej rundzie */
     public function saveBracket(int $tournamentId, Bracket $bracket, array $legsPerRound): bool;
 

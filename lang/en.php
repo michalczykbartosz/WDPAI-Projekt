@@ -66,6 +66,7 @@ return [
 
     // Tournament and match statuses
     'status.open' => 'Registration open',
+    'status.closed' => 'Registration closed',
     'status.ongoing' => 'In progress',
     'status.finished' => 'Finished',
     'status.draft' => 'Draft',

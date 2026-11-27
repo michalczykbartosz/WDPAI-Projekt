@@ -29,6 +29,7 @@ use App\Service\LoginService;
 use App\Service\MailerConfig;
 use App\Service\MatchResultService;
 use App\Service\MatchScoreValidator;
+use App\Service\RegistrationCloser;
 use App\Service\RegistrationConfirmation;
 use App\Service\RegistrationService;
 use App\Service\RegistrationValidator;
@@ -74,6 +75,11 @@ final class Container
             ),
             default => new $controllerClass(),
         };
+    }
+
+    public function registrationCloser(): RegistrationCloser
+    {
+        return new RegistrationCloser($this->tournamentRepository());
     }
 
     public function session(): SessionManager

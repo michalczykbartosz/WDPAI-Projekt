@@ -66,6 +66,7 @@ return [
 
     // Statusy turnieju i meczu
     'status.open' => 'Zapisy otwarte',
+    'status.closed' => 'Zapisy zamknięte',
     'status.ongoing' => 'W trakcie',
     'status.finished' => 'Zakończony',
     'status.draft' => 'Szkic',
