@@ -19,4 +19,8 @@ interface PlayerRepositoryInterface
 
     /** @return list<MatchHistoryEntry> */
     public function findRecentMatches(int $userId, int $limit = 10): array;
+
+    public function findAvatarPath(int $userId): ?string;
+
+    public function updateAvatarPath(int $userId, string $avatarPath): void;
 }

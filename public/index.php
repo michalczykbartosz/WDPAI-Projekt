@@ -34,6 +34,7 @@ $routing->post('/organizer/create', TournamentController::class, 'store');
 // Gracze – ranking globalny, profil z parametrem {id}
 $routing->get('/leaderboard', PlayerController::class, 'leaderboard');
 $routing->get('/players/{id}', PlayerController::class, 'profile');
+$routing->post('/players/{id}/avatar', PlayerController::class, 'uploadAvatar');
 
 // Konta użytkowników
 $routing->get('/register', AuthController::class, 'showRegistrationForm');

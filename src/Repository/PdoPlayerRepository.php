@@ -53,6 +53,24 @@ final class PdoPlayerRepository extends PdoRepository implements PlayerRepositor
         );
     }
 
+    public function findAvatarPath(int $userId): ?string
+    {
+        $row = $this->fetchOne(
+            'SELECT avatar_path FROM player_profiles WHERE user_id = :user_id',
+            ['user_id' => $userId],
+        );
+
+        return $row['avatar_path'] ?? null;
+    }
+
+    public function updateAvatarPath(int $userId, string $avatarPath): void
+    {
+        $this->execute(
+            'UPDATE player_profiles SET avatar_path = :avatar_path WHERE user_id = :user_id',
+            ['avatar_path' => $avatarPath, 'user_id' => $userId],
+        );
+    }
+
     public function findRecentMatches(int $userId, int $limit = 10): array
     {
         $rows = $this->fetchAll(<<<'SQL'

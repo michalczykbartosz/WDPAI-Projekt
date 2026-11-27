@@ -20,6 +20,8 @@ use App\Repository\TournamentRepositoryInterface;
 use App\Repository\UserRepositoryInterface;
 use App\Security\CsrfTokenManager;
 use App\Security\SessionManager;
+use App\Service\AvatarUploadService;
+use App\Service\AvatarValidator;
 use App\Service\BracketGenerator;
 use App\Service\BracketService;
 use App\Service\LoginService;
@@ -52,7 +54,15 @@ final class Container
                 $this->matchResultService(),
             ),
             MatchController::class => new MatchController($this->matchResultService()),
-            PlayerController::class => new PlayerController($this->playerRepository()),
+            PlayerController::class => new PlayerController(
+                $this->playerRepository(),
+                new AvatarUploadService(
+                    new AvatarValidator(),
+                    $this->playerRepository(),
+                    dirname(__DIR__) . '/public/uploads/avatars',
+                    '/uploads/avatars',
+                ),
+            ),
             AuthController::class => new AuthController(
                 new RegistrationService(new RegistrationValidator(), $this->userRepository()),
                 new LoginService($this->userRepository()),
