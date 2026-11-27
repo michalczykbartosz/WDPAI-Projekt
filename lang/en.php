@@ -224,6 +224,12 @@ return [
     'register.password_confirmation' => 'Repeat password:',
     'register.submit' => 'Sign up',
     'flash.registered' => 'Your account has been created. You can now log in.',
+    'mail.registration.subject' => 'Welcome to DartArena!',
+    'mail.registration.greeting' => 'Hi {name}!',
+    'mail.registration.body' => 'Your DartArena player account has been created. You can now log in, register for tournaments and follow your results in the leaderboard.',
+    'mail.registration.button' => 'Log in',
+    'mail.registration.ignore' => 'If you did not create this account, please ignore this e-mail.',
+    'mail.registration.signature' => 'The DartArena team',
 
     // Form validation
     'validation.required' => 'This field is required.',

@@ -11,6 +11,7 @@ final class RegistrationService
     public function __construct(
         private readonly RegistrationValidator $validator,
         private readonly UserRepositoryInterface $users,
+        private readonly RegistrationConfirmation $confirmation,
     ) {
     }
 
@@ -36,6 +37,7 @@ final class RegistrationService
         }
 
         $this->users->createPlayer($email, password_hash($password, PASSWORD_DEFAULT), $displayName);
+        $this->confirmation->send($email, $displayName);
 
         return [];
     }

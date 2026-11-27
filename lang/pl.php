@@ -224,6 +224,12 @@ return [
     'register.password_confirmation' => 'Powtórz hasło:',
     'register.submit' => 'Zarejestruj się',
     'flash.registered' => 'Konto zostało utworzone. Możesz się teraz zalogować.',
+    'mail.registration.subject' => 'Witaj w DartArena!',
+    'mail.registration.greeting' => 'Cześć, {name}!',
+    'mail.registration.body' => 'Twoje konto zawodnika w DartArena zostało utworzone. Możesz się teraz zalogować, zapisywać na turnieje i śledzić swoje wyniki w rankingu.',
+    'mail.registration.button' => 'Zaloguj się',
+    'mail.registration.ignore' => 'Jeśli to nie Ty zakładałeś to konto, zignoruj tę wiadomość.',
+    'mail.registration.signature' => 'Zespół DartArena',
 
     // Walidacja formularzy
     'validation.required' => 'To pole jest wymagane.',

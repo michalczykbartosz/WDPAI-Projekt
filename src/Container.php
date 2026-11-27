@@ -24,14 +24,19 @@ use App\Service\AvatarUploadService;
 use App\Service\AvatarValidator;
 use App\Service\BracketGenerator;
 use App\Service\BracketService;
+use App\Service\LocalePreference;
 use App\Service\LoginService;
+use App\Service\MailerConfig;
 use App\Service\MatchResultService;
 use App\Service\MatchScoreValidator;
+use App\Service\RegistrationConfirmation;
 use App\Service\RegistrationService;
 use App\Service\RegistrationValidator;
 use App\Service\TournamentCreationService;
 use App\Service\TournamentRegistrationService;
+use App\Service\SmtpMailer;
 use App\Service\TournamentValidator;
+use App\Service\Translator;
 
 final class Container
 {
@@ -64,7 +69,7 @@ final class Container
                 ),
             ),
             AuthController::class => new AuthController(
-                new RegistrationService(new RegistrationValidator(), $this->userRepository()),
+                new RegistrationService(new RegistrationValidator(), $this->userRepository(), $this->registrationConfirmation()),
                 new LoginService($this->userRepository()),
             ),
             default => new $controllerClass(),
@@ -79,6 +84,19 @@ final class Container
     public function csrf(): CsrfTokenManager
     {
         return new CsrfTokenManager($this->session());
+    }
+
+    /** E-mail powitalny w języku, który użytkownik ma wybrany w interfejsie. */
+    private function registrationConfirmation(): RegistrationConfirmation
+    {
+        $config = MailerConfig::fromEnvironment();
+        $locale = (new LocalePreference($this->session()))->current();
+
+        return new RegistrationConfirmation(
+            new SmtpMailer($config),
+            new Translator($locale, dirname(__DIR__) . '/lang'),
+            $config->appUrl,
+        );
     }
 
     private function matchResultService(): MatchResultService
