@@ -1,0 +1,2 @@
+# Co 5 minut: zamknięcie zapisów turniejów po terminie (szczegóły w storage/logs/cron.log)
+*/5 * * * * . /etc/cron.env && php /app/scripts/cron.php > /proc/1/fd/1 2>&1

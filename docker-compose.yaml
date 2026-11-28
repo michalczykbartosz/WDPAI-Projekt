@@ -41,6 +41,25 @@ services:
     networks:
       - pg-network
 
+  cron:
+    build:
+      context: .
+      dockerfile: docker/cron/Dockerfile
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_NAME: ${POSTGRES_DB}
+      DB_USER: ${POSTGRES_USER}
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - .:/app
+    depends_on:
+      - db
+      - php
+    restart: unless-stopped
+    networks:
+      - pg-network
+
   db:
     image: postgres:17-alpine
     ports:
