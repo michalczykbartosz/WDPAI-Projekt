@@ -21,6 +21,7 @@ return [
     'language.pl' => 'Polish',
     'language.en' => 'English',
     'footer.copyright' => '© 2026 DartArena. WDPAI project.',
+    'footer.tagline' => 'Play precise. Win more.',
 
     // Page titles
     'title.home' => 'DartArena – Darts tournament platform',

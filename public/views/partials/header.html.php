@@ -1,6 +1,6 @@
 <header class="navbar">
     <div class="container">
-        <a href="/" class="navbar__brand">🎯 DartArena</a>
+        <a href="/" class="navbar__brand">Dart<span>Arena</span></a>
         <button type="button" class="hamburger" aria-label="<?= $t('nav.menu') ?>" aria-controls="main-navigation" aria-expanded="false">☰</button>
         <ul class="navbar__links" id="main-navigation">
             <?php foreach ($navLinks as $page => $link): ?>
@@ -23,8 +23,20 @@
                     data-label-to-dark="<?= $t('theme.to_dark') ?>"
                     aria-label="<?= $t('theme.to_light') ?>">🌙</button>
             <?php if ($currentUserName !== null && $currentUserRole !== null): ?>
-                <span class="navbar__user"><?= htmlspecialchars($currentUserName) ?></span>
-                <span class="badge badge--<?= strtolower($currentUserRole->value) ?>"><?= $t('role.' . strtolower($currentUserRole->value)) ?></span>
+                <?php
+                // Inicjały do okrągłego awatara w nawigacji, np. "Jan Kowalski" -> "JK"
+                $nameParts = preg_split('/\s+/', trim($currentUserName)) ?: [];
+                $initials = '';
+                foreach (array_slice($nameParts, 0, 2) as $part) {
+                    $initials .= mb_strtoupper(mb_substr($part, 0, 1));
+                }
+                ?>
+                <span class="navbar__divider" aria-hidden="true"></span>
+                <span class="navbar__user">
+                    <span class="user-avatar" aria-hidden="true"><?= htmlspecialchars($initials) ?></span>
+                    <span class="navbar__user-name"><?= htmlspecialchars($currentUserName) ?></span>
+                    <span class="navbar__role"><?= $t('role.' . strtolower($currentUserRole->value)) ?></span>
+                </span>
                 <form action="/logout" method="post" class="logout-form">
                     <?php require __DIR__ . '/csrf-field.html.php'; ?>
                     <button type="submit" class="logout-form__button"><?= $t('nav.logout') ?></button>

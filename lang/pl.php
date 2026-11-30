@@ -21,6 +21,7 @@ return [
     'language.pl' => 'Polski',
     'language.en' => 'Angielski',
     'footer.copyright' => '© 2026 DartArena. Projekt WDPAI.',
+    'footer.tagline' => 'Graj precyzyjnie. Wygrywaj częściej.',
 
     // Tytuły stron
     'title.home' => 'DartArena – Platforma turniejów darta',

@@ -173,6 +173,7 @@ abstract class AppController
         $variables['supportedLocales'] = Translator::SUPPORTED_LOCALES;
         $variables['currentPath'] = $_SERVER['REQUEST_URI'] ?? '/';
         $variables['t'] = $this->createViewTranslator();
+        $variables['asset'] = $this->createAssetUrl();
         $variables['content'] = $this->renderTemplate($template, $variables);
 
         echo $this->renderTemplate('layout', $variables);
@@ -242,6 +243,20 @@ abstract class AppController
             ENT_QUOTES,
             'UTF-8',
         );
+    }
+
+    /**
+     * Adres pliku CSS/JS z wersją (czas modyfikacji pliku), żeby przeglądarka
+     * pobrała nową wersję po każdej zmianie zamiast trzymać starą w cache.
+     */
+    private function createAssetUrl(): \Closure
+    {
+        return static function (string $path): string {
+            $file = dirname(__DIR__, 2) . '/public' . $path;
+            $version = is_file($file) ? (string) filemtime($file) : '';
+
+            return htmlspecialchars($version !== '' ? $path . '?v=' . $version : $path, ENT_QUOTES, 'UTF-8');
+        };
     }
 
     private function renderTemplate(string $template, array $variables): string
