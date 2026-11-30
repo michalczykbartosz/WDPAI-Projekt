@@ -1,0 +1,214 @@
+/* Lista turniejów: karty, zakładki statusu, wyszukiwarka */
+
+.tournament-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
+    padding: var(--space-lg);
+    background: var(--color-bg-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-sm);
+    transition: transform var(--transition-base), border-color var(--transition-base), box-shadow var(--transition-base);
+}
+
+.tournament-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--color-border-light);
+    box-shadow: var(--shadow-md);
+}
+
+.tournament-card__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-sm);
+}
+
+.tournament-card__title {
+    margin: 0;
+    font-size: var(--text-xl);
+}
+
+.tournament-card__title a {
+    color: var(--color-text-primary);
+}
+
+.tournament-card__title a:hover {
+    color: var(--color-brand);
+    text-decoration: none;
+}
+
+.tournament-card__meta {
+    display: grid;
+    gap: var(--space-xs);
+    list-style: none;
+    font-size: var(--text-sm);
+    color: var(--color-text-secondary);
+}
+
+.tournament-card__meta li {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+}
+
+.tournament-card__meta .icon {
+    color: var(--color-text-muted);
+}
+
+.tournament-card__capacity {
+    display: grid;
+    gap: var(--space-xs);
+    margin-top: auto;
+    padding-top: var(--space-md);
+    border-top: 1px solid var(--color-border);
+}
+
+.tournament-card__capacity-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.6875rem;
+    font-weight: var(--font-weight-bold);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-text-secondary);
+}
+
+.tournament-card__capacity-label strong {
+    font-family: var(--font-heading);
+    font-size: var(--text-sm);
+    letter-spacing: 0;
+    color: var(--color-text-primary);
+}
+
+.tournament-card__action {
+    margin-top: var(--space-xs);
+}
+
+/* Pasek filtrów: zakładki statusu u góry, wyszukiwarka i format pod spodem */
+.filter-bar--tournaments {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-md);
+}
+
+.filter-bar__fields {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: var(--space-md);
+    align-items: center;
+}
+
+.filter-bar__fields button[type="submit"] {
+    margin-top: 0;
+}
+
+.status-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: none;
+}
+
+.filter-bar .status-tabs__option {
+    position: relative;
+    margin: 0;
+    cursor: pointer;
+}
+
+.status-tabs__option input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.status-tabs__option span {
+    display: inline-block;
+    padding: var(--space-sm) var(--space-md);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-full);
+    background: var(--color-bg-elevated);
+    color: var(--color-text-secondary);
+    font-size: var(--text-sm);
+    font-weight: var(--font-weight-semibold);
+    transition: all var(--transition-fast);
+}
+
+.status-tabs__option:hover span {
+    color: var(--color-text-primary);
+    border-color: var(--color-border-light);
+}
+
+.status-tabs__option input:checked + span {
+    background: var(--color-brand);
+    border-color: var(--color-brand);
+    color: var(--color-text-inverse);
+}
+
+.status-tabs__option input:focus-visible + span {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
+}
+
+.search-field {
+    position: relative;
+    flex: 1 1 auto;
+}
+
+.search-field__icon {
+    position: absolute;
+    left: var(--space-md);
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--color-text-muted);
+    pointer-events: none;
+}
+
+.filter-bar .search-field input {
+    width: 100%;
+    padding-left: 2.5rem;
+}
+
+.select-field {
+    flex: 0 1 220px;
+}
+
+.filter-bar .select-field select {
+    width: 100%;
+    min-width: 0;
+}
+
+#tournaments-status:empty {
+    display: none;
+}
+
+#tournaments-results[aria-busy="true"] #tournaments-list {
+    opacity: 0.55;
+    transition: opacity var(--transition-fast);
+}
+
+@media (max-width: 768px) {
+    .filter-bar__fields {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .search-field,
+    .select-field {
+        flex: 1 1 auto;
+    }
+
+    .status-tabs {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        padding-bottom: var(--space-xs);
+    }
+
+    .status-tabs__option span {
+        white-space: nowrap;
+    }
+}

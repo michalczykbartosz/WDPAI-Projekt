@@ -40,11 +40,16 @@ return [
 
     // Home page
     'home.hero.title_prefix' => 'Welcome to',
+    'home.hero.eyebrow' => 'Online darts tournaments',
+    'home.hero.cta_tournaments' => 'Browse tournaments',
+    'home.hero.cta_leaderboard' => 'View leaderboard',
     'home.hero.description' => 'A platform for organising darts tournaments. Sign up for a tournament, follow the bracket and check your statistics.',
     'home.upcoming.title' => 'Upcoming tournaments',
+    'home.upcoming.eyebrow' => 'Registration open',
     'home.upcoming.all' => 'All tournaments →',
     'home.upcoming.empty' => 'No upcoming tournaments.',
     'home.top.title' => 'Top 3 players',
+    'home.top.eyebrow' => 'Leaderboard',
     'home.top.all' => 'Full leaderboard →',
 
     // Statistics and table columns
@@ -89,6 +94,11 @@ return [
 
     // Tournament list
     'tournaments.title' => 'Tournament explorer',
+    'tournaments.eyebrow' => 'Competitions',
+    'tournaments.subtitle' => 'Find a tournament that suits you, sign up and follow the bracket live.',
+    'tournaments.kpi.total' => 'Tournaments',
+    'tournaments.kpi.open' => 'Open registration',
+    'tournaments.kpi.players' => 'Registered players',
     'tournaments.column.name' => 'Name',
     'tournaments.column.format' => 'Format',
     'tournaments.column.date' => 'Date',
@@ -101,9 +111,10 @@ return [
     'filter.format' => 'Format:',
     'filter.status' => 'Status:',
     'filter.all' => 'All',
+    'filter.format_all' => 'All formats',
     'filter.submit' => 'Filter',
     'filter.search' => 'Search (name or location):',
-    'filter.search_placeholder' => 'e.g. Krakow',
+    'filter.search_placeholder' => 'Search by name or venue…',
     'filter.loading' => 'Loading…',
     'filter.results' => 'Results: {count}',
     'filter.load_error' => 'Could not load tournaments. Please try again.',

@@ -40,11 +40,16 @@ return [
 
     // Strona główna
     'home.hero.title_prefix' => 'Witaj w',
+    'home.hero.eyebrow' => 'Turnieje darta online',
+    'home.hero.cta_tournaments' => 'Przeglądaj turnieje',
+    'home.hero.cta_leaderboard' => 'Zobacz ranking',
     'home.hero.description' => 'Platforma do organizacji turniejów darta. Zapisz się na turniej, śledź drabinkę i sprawdzaj statystyki.',
     'home.upcoming.title' => 'Nadchodzące turnieje',
+    'home.upcoming.eyebrow' => 'Zapisy otwarte',
     'home.upcoming.all' => 'Wszystkie turnieje →',
     'home.upcoming.empty' => 'Brak nadchodzących turniejów.',
     'home.top.title' => 'Top 3 graczy',
+    'home.top.eyebrow' => 'Ranking',
     'home.top.all' => 'Pełny ranking →',
 
     // Statystyki i kolumny tabel
@@ -89,6 +94,11 @@ return [
 
     // Lista turniejów
     'tournaments.title' => 'Eksplorator turniejów',
+    'tournaments.eyebrow' => 'Rozgrywki',
+    'tournaments.subtitle' => 'Znajdź turniej dla siebie, zapisz się i śledź drabinkę na żywo.',
+    'tournaments.kpi.total' => 'Turnieje',
+    'tournaments.kpi.open' => 'Otwarte zapisy',
+    'tournaments.kpi.players' => 'Zapisani gracze',
     'tournaments.column.name' => 'Nazwa',
     'tournaments.column.format' => 'Format',
     'tournaments.column.date' => 'Data',
@@ -101,9 +111,10 @@ return [
     'filter.format' => 'Format:',
     'filter.status' => 'Status:',
     'filter.all' => 'Wszystkie',
+    'filter.format_all' => 'Wszystkie formaty',
     'filter.submit' => 'Filtruj',
     'filter.search' => 'Szukaj (nazwa lub miejsce):',
-    'filter.search_placeholder' => 'np. Kraków',
+    'filter.search_placeholder' => 'Szukaj po nazwie lub miejscu…',
     'filter.loading' => 'Wczytywanie…',
     'filter.results' => 'Liczba wyników: {count}',
     'filter.load_error' => 'Nie udało się wczytać turniejów. Spróbuj ponownie.',

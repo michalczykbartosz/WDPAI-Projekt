@@ -1,79 +1,84 @@
-<h1><?= $t('tournaments.title') ?></h1>
+<link rel="stylesheet" href="<?= $asset('/css/pages/tournaments.css') ?>">
+<?php
+// Liczniki w nagłówku liczone z aktualnie wyświetlanej listy (JS aktualizuje je po filtrowaniu)
+$openCount = count(array_filter($tournaments, static fn ($tournament) => $tournament->status->value === 'open'));
+$playersCount = array_sum(array_map(static fn ($tournament) => $tournament->registeredPlayers, $tournaments));
+?>
+<header class="page-header">
+    <div class="page-header__text">
+        <span class="eyebrow"><?= $t('tournaments.eyebrow') ?></span>
+        <h1><?= $t('tournaments.title') ?></h1>
+        <p><?= $t('tournaments.subtitle') ?></p>
+    </div>
+    <div class="kpi-group">
+        <div class="kpi">
+            <span class="kpi__label"><?= $t('tournaments.kpi.total') ?></span>
+            <span class="kpi__value" data-kpi="total"><?= count($tournaments) ?></span>
+        </div>
+        <div class="kpi">
+            <span class="kpi__label"><?= $t('tournaments.kpi.open') ?></span>
+            <span class="kpi__value kpi__value--brand" data-kpi="open"><?= $openCount ?></span>
+        </div>
+        <div class="kpi">
+            <span class="kpi__label"><?= $t('tournaments.kpi.players') ?></span>
+            <span class="kpi__value kpi__value--accent" data-kpi="players"><?= $playersCount ?></span>
+        </div>
+    </div>
+</header>
 
 <section>
-    <form method="get" action="/tournaments" class="filter-bar" data-live
+    <form method="get" action="/tournaments" class="filter-bar filter-bar--tournaments" data-live
           data-label-loading="<?= $t('filter.loading') ?>"
           data-label-results="<?= $t('filter.results') ?>"
           data-label-details="<?= $t('tournaments.details') ?>"
+          data-label-registrations="<?= $t('tournaments.column.registrations') ?>"
           data-error-load="<?= $t('filter.load_error') ?>">
-        <div>
-            <label for="q"><?= $t('filter.search') ?></label>
-            <input type="search" name="q" id="q" maxlength="<?= $searchMaxLength ?>" autocomplete="off"
-                   placeholder="<?= $t('filter.search_placeholder') ?>" value="<?= htmlspecialchars($search) ?>">
-        </div>
+        <fieldset class="status-tabs">
+            <legend class="sr-only"><?= $t('filter.status') ?></legend>
+            <label class="status-tabs__option">
+                <input type="radio" name="status" value=""<?= $selectedStatus === '' ? ' checked' : '' ?>>
+                <span><?= $t('filter.all') ?></span>
+            </label>
+            <?php foreach ($statusOptions as $status): ?>
+                <label class="status-tabs__option">
+                    <input type="radio" name="status" value="<?= $status->value ?>"<?= $status->value === $selectedStatus ? ' checked' : '' ?>>
+                    <span><?= $t('status.' . $status->value) ?></span>
+                </label>
+            <?php endforeach; ?>
+        </fieldset>
 
-        <div>
-            <label for="format"><?= $t('filter.format') ?></label>
-            <select name="format" id="format">
-                <option value=""><?= $t('filter.all') ?></option>
-                <?php foreach ($formatOptions as $startingScore): ?>
-                    <option value="<?= $startingScore ?>"<?= (string) $startingScore === $selectedFormat ? ' selected' : '' ?>><?= $startingScore ?></option>
-                <?php endforeach; ?>
-            </select>
-        </div>
+        <div class="filter-bar__fields">
+            <div class="search-field">
+                <label for="q" class="sr-only"><?= $t('filter.search') ?></label>
+                <svg class="icon search-field__icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                <input type="search" name="q" id="q" maxlength="<?= $searchMaxLength ?>" autocomplete="off"
+                       placeholder="<?= $t('filter.search_placeholder') ?>" value="<?= htmlspecialchars($search) ?>">
+            </div>
 
-        <div>
-            <label for="status"><?= $t('filter.status') ?></label>
-            <select name="status" id="status">
-                <option value=""><?= $t('filter.all') ?></option>
-                <?php foreach ($statusOptions as $status): ?>
-                    <option value="<?= $status->value ?>"<?= $status->value === $selectedStatus ? ' selected' : '' ?>><?= $t('status.' . $status->value) ?></option>
-                <?php endforeach; ?>
-            </select>
-        </div>
+            <div class="select-field">
+                <label for="format" class="sr-only"><?= $t('filter.format') ?></label>
+                <select name="format" id="format">
+                    <option value=""><?= $t('filter.format_all') ?></option>
+                    <?php foreach ($formatOptions as $startingScore): ?>
+                        <option value="<?= $startingScore ?>"<?= (string) $startingScore === $selectedFormat ? ' selected' : '' ?>><?= $startingScore ?></option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
 
-        <button type="submit" class="btn btn--primary"><?= $t('filter.submit') ?></button>
+            <button type="submit" class="btn btn--primary"><?= $t('filter.submit') ?></button>
+        </div>
     </form>
 </section>
 
 <section id="tournaments-results">
     <p id="tournaments-status" role="status"></p>
 
-    <table id="tournaments-table"<?= empty($tournaments) ? ' hidden' : '' ?>>
-        <thead>
-            <tr>
-                <th scope="col"><?= $t('tournaments.column.name') ?></th>
-                <th scope="col"><?= $t('tournaments.column.format') ?></th>
-                <th scope="col"><?= $t('tournaments.column.date') ?></th>
-                <th scope="col"><?= $t('tournaments.column.location') ?></th>
-                <th scope="col"><?= $t('tournaments.column.registrations') ?></th>
-                <th scope="col"><?= $t('tournaments.column.status') ?></th>
-                <th scope="col"><?= $t('tournaments.column.action') ?></th>
-            </tr>
-        </thead>
-        <tbody>
-            <?php foreach ($tournaments as $tournament): ?>
-                <tr>
-                    <td>
-                        <a href="/tournaments/<?= $tournament->id ?>">
-                            <?= htmlspecialchars($tournament->name) ?>
-                        </a>
-                    </td>
-                    <td><?= htmlspecialchars($tournament->format()) ?></td>
-                    <td><?= $tournament->startsAt->format('Y-m-d') ?></td>
-                    <td><?= htmlspecialchars($tournament->location) ?></td>
-                    <td><?= $tournament->registeredPlayers ?> / <?= $tournament->maxPlayers ?></td>
-                    <td>
-                        <span class="badge badge--status-<?= $tournament->status->value ?>"><?= $t('status.' . $tournament->status->value) ?></span>
-                    </td>
-                    <td>
-                        <a href="/tournaments/<?= $tournament->id ?>" class="btn btn--secondary"><?= $t('tournaments.details') ?></a>
-                    </td>
-                </tr>
-            <?php endforeach; ?>
-        </tbody>
-    </table>
-    <p id="tournaments-empty"<?= empty($tournaments) ? '' : ' hidden' ?>><?= $t('tournaments.empty') ?></p>
+    <div id="tournaments-list" class="cards-grid"<?= empty($tournaments) ? ' hidden' : '' ?>>
+        <?php foreach ($tournaments as $tournament): ?>
+            <?php require __DIR__ . '/partials/tournament-card.html.php'; ?>
+        <?php endforeach; ?>
+    </div>
+    <p id="tournaments-empty" class="empty-state"<?= empty($tournaments) ? '' : ' hidden' ?>><?= $t('tournaments.empty') ?></p>
 </section>
 
-<script type="module" src="/js/tournament-filters.js"></script>
+<script type="module" src="<?= $asset('/js/tournament-filters.js') ?>"></script>
