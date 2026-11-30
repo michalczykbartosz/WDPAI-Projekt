@@ -81,6 +81,11 @@ return [
 
     // Ranking
     'leaderboard.title' => 'Globalny ranking graczy',
+    'leaderboard.eyebrow' => 'Sezon 2026',
+    'leaderboard.podium' => 'Podium – trzech najlepszych graczy',
+    'leaderboard.kpi.players' => 'Gracze',
+    'leaderboard.kpi.best_avg' => 'Najwyższa średnia',
+    'leaderboard.kpi.180s' => 'Wszystkie 180-ki',
     'leaderboard.description' => 'Ranking wyliczany na podstawie zagregowanych statystyk ze wszystkich turniejów.',
     'leaderboard.empty' => 'Brak danych do wyświetlenia rankingu.',
 

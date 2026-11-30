@@ -81,6 +81,11 @@ return [
 
     // Leaderboard
     'leaderboard.title' => 'Global player leaderboard',
+    'leaderboard.eyebrow' => 'Season 2026',
+    'leaderboard.podium' => 'Podium – top three players',
+    'leaderboard.kpi.players' => 'Players',
+    'leaderboard.kpi.best_avg' => 'Best average',
+    'leaderboard.kpi.180s' => 'Total 180s',
     'leaderboard.description' => 'The ranking is calculated from aggregated statistics across all tournaments.',
     'leaderboard.empty' => 'No leaderboard data to display.',
 

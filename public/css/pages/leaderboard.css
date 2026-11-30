@@ -1,0 +1,142 @@
+/* Ranking: podium TOP 3 i tabela wszystkich graczy */
+
+/* Podium */
+.podium {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: end;
+    gap: var(--space-lg);
+}
+
+.podium__place {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-sm);
+    padding: var(--space-xl) var(--space-lg) var(--space-lg);
+    background: var(--color-bg-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-xl);
+    text-align: center;
+}
+
+.podium__place--1 {
+    padding-top: var(--space-2xl);
+    border-color: var(--color-brand);
+    background:
+        radial-gradient(400px 200px at 50% 0%, var(--color-brand-subtle), transparent 70%),
+        var(--color-bg-surface);
+    box-shadow: var(--shadow-glow);
+}
+
+.podium__place--1 .player-avatar { border: 3px solid var(--color-brand); }
+.podium__place--2 .player-avatar { border: 3px solid var(--color-text-secondary); }
+.podium__place--3 .player-avatar { border: 3px solid var(--color-accent); }
+
+.podium__rank {
+    position: absolute;
+    top: var(--space-md);
+    left: var(--space-md);
+    width: 36px;
+    height: 36px;
+    display: grid;
+    place-items: center;
+    border-radius: var(--radius-full);
+    background: var(--color-bg-elevated);
+    font-family: var(--font-heading);
+    font-weight: 800;
+    color: var(--color-text-secondary);
+}
+
+.podium__place--1 .podium__rank { background: var(--color-brand); color: var(--color-text-inverse); }
+.podium__place--3 .podium__rank { background: var(--color-accent-subtle); color: var(--color-accent); }
+
+.podium__name {
+    margin: var(--space-sm) 0 0;
+    font-size: var(--text-xl);
+}
+
+.podium__name a {
+    color: var(--color-text-primary);
+}
+
+.podium__points {
+    margin: 0;
+    font-size: var(--text-sm);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+}
+
+.podium__points strong {
+    font-family: var(--font-heading);
+    font-size: var(--text-3xl);
+    letter-spacing: 0;
+    color: var(--color-brand);
+}
+
+.podium__stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-sm);
+    width: 100%;
+    margin: var(--space-sm) 0 0;
+    padding-top: var(--space-md);
+    border-top: 1px solid var(--color-border);
+}
+
+.podium__stats dt {
+    font-size: 0.625rem;
+}
+
+.podium__stats dd {
+    font-family: var(--font-heading);
+    font-weight: var(--font-weight-bold);
+}
+
+/* Tabela */
+.leaderboard-table th,
+.leaderboard-table .player-cell span {
+    white-space: nowrap;
+}
+
+.leaderboard-table .player-cell {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-md);
+    color: var(--color-text-primary);
+    font-weight: var(--font-weight-semibold);
+}
+
+.leaderboard-table .player-cell:hover span {
+    color: var(--color-brand);
+}
+
+.leaderboard-table tbody tr:nth-child(-n + 3) .rank-cell {
+    color: var(--color-accent);
+}
+
+.leaderboard-table tbody tr:first-child .rank-cell {
+    color: var(--color-brand);
+}
+
+.win-rate {
+    display: grid;
+    gap: 4px;
+    min-width: 90px;
+}
+
+.leaderboard-table__points {
+    font-size: var(--text-base);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-brand);
+}
+
+@media (max-width: 768px) {
+    .podium {
+        grid-template-columns: 1fr;
+    }
+
+    /* Na telefonie podium w kolejności 1, 2, 3 */
+    .podium__place--1 { order: -1; }
+}
