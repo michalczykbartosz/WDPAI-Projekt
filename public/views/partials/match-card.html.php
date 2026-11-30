@@ -1,20 +1,31 @@
 <?php
 $hasScore = $match->player1Legs !== null && $match->player2Legs !== null;
 $emptySlot = $match->isBye() ? $t('bracket.bye') : $t('bracket.tbd');
+// Każdy wiersz karty to jeden zawodnik: nazwa, wynik w legach i wyróżnienie zwycięzcy
+$slots = [
+    ['id' => $match->player1Id, 'name' => $match->player1Name, 'legs' => $match->player1Legs],
+    ['id' => $match->player2Id, 'name' => $match->player2Name, 'legs' => $match->player2Legs],
+];
 ?>
 <article class="bracket__match bracket__match--<?= $hasScore ? 'finished' : 'pending' ?>" aria-label="<?= $t('bracket.match', ['id' => $match->id]) ?>">
-    <p>
-        <strong><?= $match->player1Name !== null ? htmlspecialchars($match->player1Name) : $emptySlot ?></strong>
-        <?php if ($hasScore): ?>
-            <span class="text-primary"><?= $match->player1Legs ?> : <?= $match->player2Legs ?></span>
-        <?php else: ?>
-            <span class="text-muted"><?= $t('bracket.vs') ?></span>
-        <?php endif; ?>
-        <strong><?= $match->player2Name !== null ? htmlspecialchars($match->player2Name) : $emptySlot ?></strong>
-    </p>
-    <p><em><?= $match->isBye() ? $t('bracket.bye_advance') : $t('match.status.' . $match->status->value) ?></em></p>
+    <header class="bracket__match-header">
+        <span><?= $t('bracket.match', ['id' => $match->id]) ?></span>
+        <em><?= $match->isBye() ? $t('bracket.bye_advance') : $t('match.status.' . $match->status->value) ?></em>
+    </header>
+    <ul class="bracket__players">
+        <?php foreach ($slots as $slot): ?>
+            <?php
+            $isWinner = $match->winnerId !== null && $slot['id'] === $match->winnerId;
+            $isLoser = $match->winnerId !== null && $slot['id'] !== null && !$isWinner;
+            ?>
+            <li class="bracket__player<?= $isWinner ? ' bracket__player--winner' : '' ?><?= $isLoser ? ' bracket__player--loser' : '' ?><?= $slot['name'] === null ? ' bracket__player--empty' : '' ?>">
+                <span class="bracket__player-name"><?= $slot['name'] !== null ? htmlspecialchars($slot['name']) : $emptySlot ?></span>
+                <span class="bracket__player-score"><?= $hasScore ? $slot['legs'] : '–' ?></span>
+            </li>
+        <?php endforeach; ?>
+    </ul>
     <?php if ($canEnterResult($match)): ?>
-        <button type="button" class="btn btn--secondary bracket__result-button"
+        <button type="button" class="btn btn--secondary btn--block bracket__result-button"
                 data-result-match="<?= $match->id ?>"
                 data-legs="<?= $match->legsToWin ?>"
                 data-player1="<?= htmlspecialchars((string) $match->player1Name) ?>"

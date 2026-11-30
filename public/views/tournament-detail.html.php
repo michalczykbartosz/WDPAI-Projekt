@@ -1,77 +1,136 @@
-<article>
-    <h1><?= htmlspecialchars($tournament->name) ?></h1>
+<link rel="stylesheet" href="<?= $asset('/css/pages/tournament.css') ?>">
+<?php
+$capacityPercent = $tournament->maxPlayers > 0
+    ? min(100, (int) round($tournament->registeredPlayers / $tournament->maxPlayers * 100))
+    : 0;
+?>
 
-    <section class="card mb-lg">
-        <h2><?= $t('tournament.info') ?></h2>
-        <dl>
-            <dt><?= $t('tournament.format') ?></dt>
-            <dd><?= htmlspecialchars($tournament->format()) ?></dd>
+<header class="page-header tournament-hero">
+    <div class="page-header__text">
+        <a href="/tournaments" class="back-link"><?= $t('tournament.back') ?></a>
+        <div class="tournament-hero__tags">
+            <span class="tag"><?= htmlspecialchars($tournament->format()) ?></span>
+            <span class="badge badge--status-<?= $tournament->status->value ?>"><?= $t('status.' . $tournament->status->value) ?></span>
+        </div>
+        <h1><?= htmlspecialchars($tournament->name) ?></h1>
+        <ul class="tournament-hero__meta">
+            <li>
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/></svg>
+                <time datetime="<?= $tournament->startsAt->format('Y-m-d\TH:i') ?>"><?= $tournament->startsAt->format('Y-m-d H:i') ?></time>
+            </li>
+            <li>
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
+                <span><?= htmlspecialchars($tournament->location) ?></span>
+            </li>
+        </ul>
+    </div>
+    <div class="kpi-group">
+        <div class="kpi">
+            <span class="kpi__label"><?= $t('tournament.registered') ?></span>
+            <span class="kpi__value kpi__value--brand"><?= $tournament->registeredPlayers ?><small>/<?= $tournament->maxPlayers ?></small></span>
+        </div>
+        <div class="kpi">
+            <span class="kpi__label"><?= $t('tournament.kpi.final_legs') ?></span>
+            <span class="kpi__value kpi__value--accent"><?= $tournament->finalLegsToWin ?></span>
+        </div>
+    </div>
+</header>
 
-            <dt><?= $t('tournament.date') ?></dt>
-            <dd><?= $tournament->startsAt->format('Y-m-d H:i') ?></dd>
+<div class="tournament-layout">
+    <div class="tournament-layout__main">
+        <section class="card">
+            <h2 class="card__heading"><?= $t('tournament.info') ?></h2>
+            <dl class="info-grid">
+                <div>
+                    <dt><?= $t('tournament.format') ?></dt>
+                    <dd><?= htmlspecialchars($tournament->format()) ?></dd>
+                </div>
+                <div>
+                    <dt><?= $t('tournament.date') ?></dt>
+                    <dd><?= $tournament->startsAt->format('Y-m-d H:i') ?></dd>
+                </div>
+                <div>
+                    <dt><?= $t('tournament.location') ?></dt>
+                    <dd><?= htmlspecialchars($tournament->location) ?></dd>
+                </div>
+                <div>
+                    <dt><?= $t('tournament.status') ?></dt>
+                    <dd><span class="badge badge--status-<?= $tournament->status->value ?>"><?= $t('status.' . $tournament->status->value) ?></span></dd>
+                </div>
+                <div class="info-grid__wide">
+                    <dt><?= $t('tournament.legs') ?></dt>
+                    <dd><?= $t('tournament.legs_summary', [
+                        'early' => $tournament->legsToWin,
+                        'semifinal' => $tournament->semifinalLegsToWin,
+                        'final' => $tournament->finalLegsToWin,
+                    ]) ?></dd>
+                </div>
+            </dl>
+        </section>
 
-            <dt><?= $t('tournament.location') ?></dt>
-            <dd><?= htmlspecialchars($tournament->location) ?></dd>
+        <section class="card">
+            <h2 class="card__heading"><?= $t('tournament.players') ?></h2>
+            <table id="players-table" class="players-table"<?= empty($players) ? ' hidden' : '' ?>>
+                <thead>
+                    <tr>
+                        <th scope="col"><?= $t('stats.rank') ?></th>
+                        <th scope="col"><?= $t('stats.player') ?></th>
+                        <th scope="col"><?= $t('stats.avg3') ?></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php foreach ($players as $p): ?>
+                        <tr>
+                            <td class="rank-cell"><?= $p->seed ?? '–' ?></td>
+                            <td><?= htmlspecialchars($p->displayName) ?></td>
+                            <td><?= $p->threeDartAverage !== null ? number_format($p->threeDartAverage, 1) : '–' ?></td>
+                        </tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
+            <p id="players-empty" class="text-muted"<?= empty($players) ? '' : ' hidden' ?>><?= $t('tournament.no_players') ?></p>
+        </section>
+    </div>
 
-            <dt><?= $t('tournament.status') ?></dt>
-            <dd><span class="badge badge--status-<?= $tournament->status->value ?>"><?= $t('status.' . $tournament->status->value) ?></span></dd>
+    <aside class="tournament-layout__aside">
+        <section class="card registration-card">
+            <h2 class="card__heading"><?= $t('tournament.registration_title') ?></h2>
+            <div class="registration-card__count">
+                <span class="registration-card__number"><span id="registered-count"><?= $tournament->registeredPlayers ?></span><small> / <?= $tournament->maxPlayers ?></small></span>
+                <span class="kpi__label"><?= $t('tournament.registered') ?></span>
+            </div>
+            <div class="progress<?= $tournament->registeredPlayers >= $tournament->maxPlayers ? ' progress--full' : '' ?>" role="presentation">
+                <div class="progress__bar" style="--progress: <?= $capacityPercent ?>%"></div>
+            </div>
 
-            <dt><?= $t('tournament.legs') ?></dt>
-            <dd><?= $t('tournament.legs_summary', [
-                'early' => $tournament->legsToWin,
-                'semifinal' => $tournament->semifinalLegsToWin,
-                'final' => $tournament->finalLegsToWin,
-            ]) ?></dd>
+            <?php if ($registrationState === 'open'): ?>
+                <button type="button" id="btn-register" class="btn btn--primary btn--block"
+                        data-url="/tournaments/<?= $tournament->id ?>/register"
+                        data-label-loading="<?= $t('tournament.registering') ?>"
+                        data-label-done="<?= $t('tournament.registered_self') ?>"
+                        data-error-network="<?= $t('registration.error.network') ?>"
+                        data-error-unknown="<?= $t('registration.error.unknown') ?>"><?= $t('tournament.register') ?></button>
+            <?php elseif ($registrationState === 'already_registered'): ?>
+                <button type="button" class="btn btn--primary btn--block" disabled><?= $t('tournament.registered_self') ?></button>
+            <?php elseif ($registrationState === 'guest'): ?>
+                <a href="/login" class="btn btn--secondary btn--block"><?= $t('tournament.login_to_register') ?></a>
+            <?php elseif ($registrationState !== null): ?>
+                <p class="registration-card__note"><?= $t('registration.error.' . $registrationState) ?></p>
+            <?php endif; ?>
+            <p id="register-feedback" role="status"></p>
+        </section>
+    </aside>
+</div>
 
-            <dt><?= $t('tournament.registered') ?></dt>
-            <dd><span id="registered-count"><?= $tournament->registeredPlayers ?></span> / <?= $tournament->maxPlayers ?></dd>
-        </dl>
-
-        <?php if ($registrationState === 'open'): ?>
-            <button type="button" id="btn-register" class="btn btn--primary"
-                    data-url="/tournaments/<?= $tournament->id ?>/register"
-                    data-label-loading="<?= $t('tournament.registering') ?>"
-                    data-label-done="<?= $t('tournament.registered_self') ?>"
-                    data-error-network="<?= $t('registration.error.network') ?>"
-                    data-error-unknown="<?= $t('registration.error.unknown') ?>"><?= $t('tournament.register') ?></button>
-        <?php elseif ($registrationState === 'already_registered'): ?>
-            <button type="button" class="btn btn--primary" disabled><?= $t('tournament.registered_self') ?></button>
-        <?php elseif ($registrationState === 'guest'): ?>
-            <p><a href="/login"><?= $t('tournament.login_to_register') ?></a></p>
-        <?php elseif ($registrationState !== null): ?>
-            <p class="text-muted"><?= $t('registration.error.' . $registrationState) ?></p>
-        <?php endif; ?>
-        <p id="register-feedback" role="status"></p>
-    </section>
-</article>
-
-<section>
-    <h2><?= $t('tournament.players') ?></h2>
-    <table id="players-table"<?= empty($players) ? ' hidden' : '' ?>>
-        <thead>
-            <tr>
-                <th scope="col"><?= $t('stats.rank') ?></th>
-                <th scope="col"><?= $t('stats.player') ?></th>
-                <th scope="col"><?= $t('stats.avg3') ?></th>
-            </tr>
-        </thead>
-        <tbody>
-            <?php foreach ($players as $p): ?>
-                <tr>
-                    <td class="rank-cell"><?= $p->seed ?? '–' ?></td>
-                    <td><?= htmlspecialchars($p->displayName) ?></td>
-                    <td><?= $p->threeDartAverage !== null ? number_format($p->threeDartAverage, 1) : '–' ?></td>
-                </tr>
-            <?php endforeach; ?>
-        </tbody>
-    </table>
-    <p id="players-empty"<?= empty($players) ? '' : ' hidden' ?>><?= $t('tournament.no_players') ?></p>
-</section>
-
-<section>
-    <h2><?= $t('bracket.title') ?></h2>
+<section class="bracket-section">
+    <div class="section-header">
+        <div>
+            <span class="eyebrow"><?= $t('bracket.eyebrow') ?></span>
+            <h2><?= $t('bracket.title') ?></h2>
+        </div>
+    </div>
     <?php if ($canGenerateBracket): ?>
-        <form action="/tournaments/<?= $tournament->id ?>/bracket" method="post" class="card mb-lg">
+        <form action="/tournaments/<?= $tournament->id ?>/bracket" method="post" class="card bracket-generate mb-lg">
             <?php require __DIR__ . '/partials/csrf-field.html.php'; ?>
             <p class="text-muted"><?= $t('bracket.generate_hint') ?></p>
             <button type="submit" class="btn btn--primary"><?= $t('bracket.generate') ?></button>
@@ -81,16 +140,20 @@
         <div class="bracket">
             <?php foreach ($rounds as $round): ?>
                 <section class="bracket__round" aria-labelledby="round-<?= $round['number'] ?>">
-                    <h3 id="round-<?= $round['number'] ?>"><?= htmlspecialchars($round['label']) ?></h3>
-                    <p class="text-muted bracket__round-legs"><?= $t('bracket.round_legs', ['legs' => $round['legsToWin']]) ?></p>
-                    <?php foreach ($round['matches'] as $match): ?>
-                        <?php require __DIR__ . '/partials/match-card.html.php'; ?>
-                    <?php endforeach; ?>
+                    <header class="bracket__round-header">
+                        <h3 id="round-<?= $round['number'] ?>"><?= htmlspecialchars($round['label']) ?></h3>
+                        <p class="text-muted bracket__round-legs"><?= $t('bracket.round_legs', ['legs' => $round['legsToWin']]) ?></p>
+                    </header>
+                    <div class="bracket__matches">
+                        <?php foreach ($round['matches'] as $match): ?>
+                            <?php require __DIR__ . '/partials/match-card.html.php'; ?>
+                        <?php endforeach; ?>
+                    </div>
                 </section>
             <?php endforeach; ?>
         </div>
     <?php else: ?>
-        <p><?= $t('bracket.empty') ?></p>
+        <p class="empty-state"><?= $t('bracket.empty') ?></p>
     <?php endif; ?>
 </section>
 
@@ -134,7 +197,7 @@
             </div>
         </form>
     </dialog>
-    <script type="module" src="/js/match-result.js"></script>
+    <script type="module" src="<?= $asset('/js/match-result.js') ?>"></script>
 <?php endif; ?>
 
-<script type="module" src="/js/tournament-registration.js"></script>
+<script type="module" src="<?= $asset('/js/tournament-registration.js') ?>"></script>

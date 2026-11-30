@@ -121,6 +121,9 @@ return [
 
     // Tournament details
     'tournament.info' => 'Tournament information',
+    'tournament.back' => '← All tournaments',
+    'tournament.registration_title' => 'Tournament registration',
+    'tournament.kpi.final_legs' => 'Legs in final',
     'tournament.format' => 'Format',
     'tournament.date' => 'Date',
     'tournament.location' => 'Location',
@@ -145,7 +148,8 @@ return [
     'registration.error.unknown' => 'Something went wrong. Please try again.',
 
     // Bracket
-    'bracket.title' => 'Tournament bracket (single elimination)',
+    'bracket.title' => 'Tournament bracket',
+    'bracket.eyebrow' => 'Single Elimination',
     'bracket.round.quarterfinals' => 'Quarterfinals',
     'bracket.round.semifinals' => 'Semifinals',
     'bracket.round.final' => 'Final',

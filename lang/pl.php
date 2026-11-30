@@ -121,6 +121,9 @@ return [
 
     // Szczegóły turnieju
     'tournament.info' => 'Informacje o turnieju',
+    'tournament.back' => '← Wszystkie turnieje',
+    'tournament.registration_title' => 'Zapisy na turniej',
+    'tournament.kpi.final_legs' => 'Legi w finale',
     'tournament.format' => 'Format',
     'tournament.date' => 'Data',
     'tournament.location' => 'Lokalizacja',
@@ -145,7 +148,8 @@ return [
     'registration.error.unknown' => 'Coś poszło nie tak. Spróbuj ponownie.',
 
     // Drabinka
-    'bracket.title' => 'Drabinka turniejowa (Single Elimination)',
+    'bracket.title' => 'Drabinka turniejowa',
+    'bracket.eyebrow' => 'Single Elimination',
     'bracket.round.quarterfinals' => 'Ćwierćfinały',
     'bracket.round.semifinals' => 'Półfinały',
     'bracket.round.final' => 'Finał',
