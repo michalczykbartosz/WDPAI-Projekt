@@ -1,20 +1,29 @@
-<h1><?= $t('login.title') ?></h1>
+<link rel="stylesheet" href="<?= $asset('/css/pages/forms.css') ?>">
 
-<form action="/login" method="post" class="card form-narrow" novalidate data-validate>
-    <?php require __DIR__ . '/partials/csrf-field.html.php'; ?>
+<div class="auth-layout">
+    <?php require __DIR__ . '/partials/auth-aside.html.php'; ?>
 
-    <?php if ($error !== null): ?>
-        <p class="form-error" id="login-error" role="alert"><?= $t($error) ?></p>
-    <?php endif; ?>
+    <div class="auth-panel">
+        <span class="eyebrow"><?= $t('auth.eyebrow_login') ?></span>
+        <h1><?= $t('login.title') ?></h1>
 
-    <label for="email"><?= $t('login.email') ?></label>
-    <input type="email" id="email" name="email" required autocomplete="email"
-           value="<?= htmlspecialchars($oldEmail) ?>"<?= $error !== null ? ' aria-invalid="true" aria-describedby="login-error"' : '' ?>>
+        <form action="/login" method="post" class="auth-form" novalidate data-validate>
+            <?php require __DIR__ . '/partials/csrf-field.html.php'; ?>
 
-    <label for="password"><?= $t('login.password') ?></label>
-    <input type="password" id="password" name="password" required autocomplete="current-password"<?= $error !== null ? ' aria-invalid="true" aria-describedby="login-error"' : '' ?>>
+            <?php if ($error !== null): ?>
+                <p class="form-error" id="login-error" role="alert"><?= $t($error) ?></p>
+            <?php endif; ?>
 
-    <button type="submit"><?= $t('login.submit') ?></button>
+            <label for="email"><?= $t('login.email') ?></label>
+            <input type="email" id="email" name="email" required autocomplete="email"
+                   value="<?= htmlspecialchars($oldEmail) ?>"<?= $error !== null ? ' aria-invalid="true" aria-describedby="login-error"' : '' ?>>
 
-    <p class="mt-md"><?= $t('login.no_account') ?> <a href="/register"><?= $t('nav.register') ?></a></p>
-</form>
+            <label for="password"><?= $t('login.password') ?></label>
+            <input type="password" id="password" name="password" required autocomplete="current-password"<?= $error !== null ? ' aria-invalid="true" aria-describedby="login-error"' : '' ?>>
+
+            <button type="submit" class="btn--block"><?= $t('login.submit') ?></button>
+
+            <p class="auth-form__switch"><?= $t('login.no_account') ?> <a href="/register"><?= $t('nav.register') ?></a></p>
+        </form>
+    </div>
+</div>

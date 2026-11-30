@@ -220,7 +220,8 @@ return [
     'profile.loss' => 'L',
 
     // Organizer panel
-    'organizer.title' => 'Organizer panel – Create a new tournament',
+    'organizer.title' => 'Create a new tournament',
+    'organizer.subtitle' => 'Set the format, number of legs and date. Once created, the tournament appears in the list with registration open.',
     'organizer.section.basic' => 'Basic information',
     'organizer.section.game' => 'Game settings',
     'organizer.section.schedule' => 'Date and location',
@@ -240,6 +241,7 @@ return [
     'organizer.location' => 'Location:',
     'organizer.location_placeholder' => 'e.g. Krakow, Dart Arena',
     'organizer.submit' => 'Create tournament',
+    'organizer.cancel' => 'Cancel',
     'flash.tournament_created' => 'The tournament has been created and is open for registration.',
     // Registration
     'register.title' => 'Create a player account',
@@ -248,6 +250,7 @@ return [
     'register.password' => 'Password (at least {min} characters):',
     'register.password_confirmation' => 'Repeat password:',
     'register.submit' => 'Sign up',
+    'register.has_account' => 'Already have an account?',
     'flash.registered' => 'Your account has been created. You can now log in.',
     'mail.registration.subject' => 'Welcome to DartArena!',
     'mail.registration.greeting' => 'Hi {name}!',
@@ -289,6 +292,12 @@ return [
     'login.password' => 'Password:',
     'login.submit' => 'Log in',
     'login.no_account' => "Don't have an account?",
+    'auth.eyebrow_login' => 'Welcome back',
+    'auth.eyebrow_register' => 'New player',
+    'auth.aside.title' => 'Your arena for darts.',
+    'auth.aside.feature_register' => 'Sign up for tournaments in one click',
+    'auth.aside.feature_bracket' => 'Live bracket and match results',
+    'auth.aside.feature_stats' => 'Averages, 180s and checkouts on your profile',
     'auth.invalid_credentials' => 'Invalid email or password.',
     'flash.logged_in' => 'You are now logged in.',
 ];

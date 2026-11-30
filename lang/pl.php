@@ -220,7 +220,8 @@ return [
     'profile.loss' => 'P',
 
     // Panel organizatora
-    'organizer.title' => 'Panel organizatora – Utwórz nowy turniej',
+    'organizer.title' => 'Utwórz nowy turniej',
+    'organizer.subtitle' => 'Ustaw format, liczbę legów i termin. Po utworzeniu turniej od razu pojawi się na liście z otwartymi zapisami.',
     'organizer.section.basic' => 'Podstawowe informacje',
     'organizer.section.game' => 'Parametry rozgrywki',
     'organizer.section.schedule' => 'Termin i lokalizacja',
@@ -240,6 +241,7 @@ return [
     'organizer.location' => 'Lokalizacja:',
     'organizer.location_placeholder' => 'np. Kraków, Dart Arena',
     'organizer.submit' => 'Utwórz turniej',
+    'organizer.cancel' => 'Anuluj',
     'flash.tournament_created' => 'Turniej został utworzony i jest otwarty na zapisy.',
     // Rejestracja
     'register.title' => 'Załóż konto zawodnika',
@@ -248,6 +250,7 @@ return [
     'register.password' => 'Hasło (co najmniej {min} znaków):',
     'register.password_confirmation' => 'Powtórz hasło:',
     'register.submit' => 'Zarejestruj się',
+    'register.has_account' => 'Masz już konto?',
     'flash.registered' => 'Konto zostało utworzone. Możesz się teraz zalogować.',
     'mail.registration.subject' => 'Witaj w DartArena!',
     'mail.registration.greeting' => 'Cześć, {name}!',
@@ -289,6 +292,12 @@ return [
     'login.password' => 'Hasło:',
     'login.submit' => 'Zaloguj się',
     'login.no_account' => 'Nie masz konta?',
+    'auth.eyebrow_login' => 'Witaj ponownie',
+    'auth.eyebrow_register' => 'Nowy zawodnik',
+    'auth.aside.title' => 'Twoja arena do gry w darta.',
+    'auth.aside.feature_register' => 'Zapisy na turnieje jednym kliknięciem',
+    'auth.aside.feature_bracket' => 'Drabinka i wyniki meczów na bieżąco',
+    'auth.aside.feature_stats' => 'Średnie, 180-ki i checkouty w Twoim profilu',
     'auth.invalid_credentials' => 'Nieprawidłowy e-mail lub hasło.',
     'flash.logged_in' => 'Zalogowano pomyślnie.',
 ];
