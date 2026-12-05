@@ -119,6 +119,13 @@ $capacityPercent = $tournament->maxPlayers > 0
                         data-error-unknown="<?= $t('registration.error.unknown') ?>"><?= $t('tournament.register') ?></button>
             <?php elseif ($registrationState === 'already_registered'): ?>
                 <button type="button" class="btn btn--primary btn--block" disabled><?= $t('tournament.registered_self') ?></button>
+                <?php if ($canWithdraw): ?>
+                    <form action="/tournaments/<?= $tournament->id ?>/withdraw" method="post" class="withdraw-form">
+                        <?php require __DIR__ . '/partials/csrf-field.html.php'; ?>
+                        <button type="submit" class="btn btn--secondary btn--block withdraw-form__button"><?= $t('tournament.withdraw') ?></button>
+                        <p class="text-muted form-hint"><?= $t('tournament.withdraw_hint') ?></p>
+                    </form>
+                <?php endif; ?>
             <?php elseif ($registrationState === 'guest'): ?>
                 <a href="/login" class="btn btn--secondary btn--block"><?= $t('tournament.login_to_register') ?></a>
             <?php elseif ($registrationState !== null): ?>

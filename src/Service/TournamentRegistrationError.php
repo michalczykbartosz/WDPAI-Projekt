@@ -14,12 +14,15 @@ enum TournamentRegistrationError: string
     case Closed = 'registration_closed';
     case Full = 'tournament_full';
     case AlreadyRegistered = 'already_registered';
+    case NotRegistered = 'not_registered';
+    /** Drabinka jest wygenerowana, więc nie można się już wypisać. */
+    case BracketGenerated = 'bracket_generated';
 
     public function httpStatus(): int
     {
         return match ($this) {
             self::NotFound => 404,
-            self::Closed, self::Full, self::AlreadyRegistered => 409,
+            self::Closed, self::Full, self::AlreadyRegistered, self::NotRegistered, self::BracketGenerated => 409,
         };
     }
 }

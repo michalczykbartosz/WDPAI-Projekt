@@ -17,6 +17,7 @@ use App\Service\BracketGenerationException;
 use App\Service\BracketService;
 use App\Service\MatchResultService;
 use App\Service\TournamentCreationService;
+use App\Service\TournamentRegistrationError;
 use App\Service\TournamentRegistrationException;
 use App\Service\TournamentRegistrationService;
 use App\Service\TournamentValidator;
@@ -189,6 +190,39 @@ final class TournamentController extends AppController
     }
 
     /**
+     * Gracz wypisuje się z turnieju (zwykły formularz POST, po nim wracamy na stronę turnieju).
+     */
+    public function withdraw(string $id): void
+    {
+        $tournamentId = $this->parseId($id);
+
+        if ($tournamentId === null) {
+            $this->badRequest();
+            return;
+        }
+
+        if ($this->denyUnlessRole(UserRole::Player)) {
+            return;
+        }
+
+        $userId = $this->auth->userId() ?? throw new \LogicException('Role guard passed without a logged-in user.');
+
+        try {
+            $this->registrations->withdraw($tournamentId, $userId);
+            $this->session->flash('flash.registration_withdrawn');
+        } catch (TournamentRegistrationException $exception) {
+            if ($exception->error === TournamentRegistrationError::NotFound) {
+                $this->notFound();
+                return;
+            }
+
+            $this->session->flash('registration.error.' . $exception->error->value);
+        }
+
+        $this->redirect('/tournaments/' . $tournamentId);
+    }
+
+    /**
      * Organizator losuje drabinkę swojego turnieju. Zwykły formularz POST: po nim
      * wracamy na stronę turnieju z komunikatem o wyniku.
      */
@@ -252,13 +286,18 @@ final class TournamentController extends AppController
         }
 
         $players = $this->tournaments->findParticipants($tournament->id);
+        $userId = $this->auth->userId();
+        $isRegistered = $userId !== null
+            && in_array($userId, array_map(static fn (Participant $player): int => $player->userId, $players), true);
 
         $this->render('tournament-detail', [
             'pageTitle' => $this->translator->get('title.tournament', ['name' => $tournament->name]),
             'activePage' => 'tournaments',
             'tournament' => $tournament,
             'players' => $players,
-            'registrationState' => $this->registrationState($tournament, $players),
+            'registrationState' => $this->registrationState($tournament, $isRegistered),
+            'canWithdraw' => $this->auth->role() === UserRole::Player
+                && $this->registrations->canWithdraw($tournament, $isRegistered),
             'canGenerateBracket' => $this->canGenerateBracket($tournament),
             'canEnterResult' => fn (GameMatch $match): bool => $this->results->canSubmit(
                 $match,
@@ -283,9 +322,8 @@ final class TournamentController extends AppController
      * Stan przycisku zapisu: 'open', 'guest', kod błędu z TournamentRegistrationError
      * albo null, gdy przycisku nie pokazujemy (organizator).
      *
-     * @param list<Participant> $players
      */
-    private function registrationState(Tournament $tournament, array $players): ?string
+    private function registrationState(Tournament $tournament, bool $isRegistered): ?string
     {
         $userId = $this->auth->userId();
 
@@ -293,10 +331,7 @@ final class TournamentController extends AppController
             return null;
         }
 
-        $alreadyRegistered = $userId !== null
-            && in_array($userId, array_map(static fn (Participant $player): int => $player->userId, $players), true);
-
-        $error = $this->registrations->check($tournament, $alreadyRegistered, new DateTimeImmutable());
+        $error = $this->registrations->check($tournament, $isRegistered, new DateTimeImmutable());
 
         if ($error !== null) {
             return $error->value;

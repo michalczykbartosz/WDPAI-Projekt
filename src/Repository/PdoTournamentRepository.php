@@ -272,6 +272,30 @@ final class PdoTournamentRepository extends PdoRepository implements TournamentR
         });
     }
 
+    public function removeParticipant(int $tournamentId, int $userId): RemoveParticipantResult
+    {
+        return $this->transaction(function () use ($tournamentId, $userId): RemoveParticipantResult {
+            // Ta sama blokada co przy zapisie i losowaniu drabinki: gracz nie wypisze się
+            // w trakcie generowania drabinki, która już go uwzględnia.
+            $tournament = $this->fetchOne(
+                'SELECT status FROM tournaments WHERE id = :id FOR UPDATE',
+                ['id' => $tournamentId],
+            );
+
+            if ($tournament === null || !TournamentStatus::from($tournament['status'])->awaitsBracket()) {
+                return RemoveParticipantResult::Locked;
+            }
+
+            $deleted = $this->fetchOne(<<<'SQL'
+                DELETE FROM tournament_participants
+                WHERE tournament_id = :tournament_id AND user_id = :user_id
+                RETURNING user_id
+                SQL, ['tournament_id' => $tournamentId, 'user_id' => $userId]);
+
+            return $deleted === null ? RemoveParticipantResult::NotRegistered : RemoveParticipantResult::Removed;
+        });
+    }
+
     public function closeExpiredRegistrations(): array
     {
         // Jedno zapytanie: zmienia tylko turnieje, które są jeszcze otwarte, więc

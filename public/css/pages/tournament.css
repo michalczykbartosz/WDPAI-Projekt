@@ -142,6 +142,26 @@
     display: none;
 }
 
+/* Wypisanie się z turnieju */
+.withdraw-form .withdraw-form__button {
+    margin-top: 0;
+    background: transparent;
+    color: var(--color-danger);
+    border-color: var(--color-danger-subtle);
+}
+
+.withdraw-form .withdraw-form__button:hover {
+    background: var(--color-danger-subtle);
+    color: var(--color-danger);
+    border-color: var(--color-danger);
+    box-shadow: none;
+}
+
+.withdraw-form .form-hint {
+    margin: var(--space-xs) 0 0;
+    font-size: var(--text-xs);
+}
+
 /* Drabinka */
 .bracket-generate {
     display: flex;

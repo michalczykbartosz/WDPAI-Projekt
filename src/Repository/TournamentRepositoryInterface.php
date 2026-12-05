@@ -40,6 +40,9 @@ interface TournamentRepositoryInterface
     /** Dopisuje gracza do turnieju, pilnując limitu miejsc także przy równoczesnych zapisach. */
     public function addParticipant(int $tournamentId, int $userId): AddParticipantResult;
 
+    /** Usuwa gracza z turnieju, o ile drabinka nie została jeszcze wygenerowana. */
+    public function removeParticipant(int $tournamentId, int $userId): RemoveParticipantResult;
+
     /**
      * Zapisuje mecze drabinki i rozstawienie graczy, a turniej przechodzi w status ongoing.
      * Zwraca false, gdy turniej nie jest już otwarty (np. drabinka powstała w międzyczasie).

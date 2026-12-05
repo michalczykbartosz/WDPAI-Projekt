@@ -7,6 +7,7 @@ namespace App\Service;
 use App\Model\Tournament;
 use App\Model\TournamentStatus;
 use App\Repository\AddParticipantResult;
+use App\Repository\RemoveParticipantResult;
 use App\Repository\TournamentRepositoryInterface;
 use DateTimeImmutable;
 
@@ -67,6 +68,36 @@ final class TournamentRegistrationService
         };
 
         return $this->findVisible($tournamentId);
+    }
+
+    /**
+     * Wypisać się można do momentu wylosowania drabinki – także po terminie zapisów,
+     * żeby nieobecny gracz nie trafił do drabinki.
+     */
+    public function canWithdraw(Tournament $tournament, bool $isRegistered): bool
+    {
+        return $isRegistered && $tournament->status->awaitsBracket();
+    }
+
+    /**
+     * Wypisuje gracza z turnieju i zwalnia jego miejsce.
+     *
+     * @throws TournamentRegistrationException gdy gracz nie jest zapisany albo drabinka już powstała
+     */
+    public function withdraw(int $tournamentId, int $userId): void
+    {
+        $tournament = $this->findVisible($tournamentId);
+
+        if (!$tournament->status->awaitsBracket()) {
+            throw new TournamentRegistrationException(TournamentRegistrationError::BracketGenerated);
+        }
+
+        // Status sprawdzamy jeszcze raz w repozytorium pod blokadą wiersza turnieju
+        match ($this->tournaments->removeParticipant($tournamentId, $userId)) {
+            RemoveParticipantResult::Removed => null,
+            RemoveParticipantResult::NotRegistered => throw new TournamentRegistrationException(TournamentRegistrationError::NotRegistered),
+            RemoveParticipantResult::Locked => throw new TournamentRegistrationException(TournamentRegistrationError::BracketGenerated),
+        };
     }
 
     private function findVisible(int $tournamentId): Tournament
