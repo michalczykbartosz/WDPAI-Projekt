@@ -126,6 +126,7 @@ return [
 
     // Szczegóły turnieju
     'tournament.info' => 'Informacje o turnieju',
+    'tournament.description' => 'Opis turnieju',
     'tournament.back' => '← Wszystkie turnieje',
     'tournament.registration_title' => 'Zapisy na turniej',
     'tournament.kpi.final_legs' => 'Legi w finale',

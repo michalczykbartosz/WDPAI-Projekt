@@ -38,6 +38,13 @@ $capacityPercent = $tournament->maxPlayers > 0
 
 <div class="tournament-layout">
     <div class="tournament-layout__main">
+        <?php if (trim((string) $tournament->description) !== ''): ?>
+            <section class="card">
+                <h2 class="card__heading"><?= $t('tournament.description') ?></h2>
+                <p class="tournament-description"><?= nl2br(htmlspecialchars($tournament->description)) ?></p>
+            </section>
+        <?php endif; ?>
+
         <section class="card">
             <h2 class="card__heading"><?= $t('tournament.info') ?></h2>
             <dl class="info-grid">

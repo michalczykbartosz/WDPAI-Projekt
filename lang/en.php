@@ -126,6 +126,7 @@ return [
 
     // Tournament details
     'tournament.info' => 'Tournament information',
+    'tournament.description' => 'About the tournament',
     'tournament.back' => '← All tournaments',
     'tournament.registration_title' => 'Tournament registration',
     'tournament.kpi.final_legs' => 'Legs in final',
