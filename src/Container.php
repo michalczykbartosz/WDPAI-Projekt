@@ -34,6 +34,7 @@ use App\Service\RegistrationConfirmation;
 use App\Service\RegistrationService;
 use App\Service\RegistrationValidator;
 use App\Service\TournamentCreationService;
+use App\Service\TournamentManagementService;
 use App\Service\TournamentRegistrationService;
 use App\Service\SmtpMailer;
 use App\Service\TournamentValidator;
@@ -58,6 +59,7 @@ final class Container
                 new TournamentRegistrationService($this->tournamentRepository()),
                 new BracketService(new BracketGenerator(), $this->tournamentRepository()),
                 $this->matchResultService(),
+                new TournamentManagementService(new TournamentValidator(), $this->tournamentRepository()),
             ),
             MatchController::class => new MatchController($this->matchResultService()),
             PlayerController::class => new PlayerController(

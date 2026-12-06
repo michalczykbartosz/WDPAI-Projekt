@@ -33,6 +33,12 @@ interface TournamentRepositoryInterface
     /** Zapisuje turniej otwarty na zapisy i zwraca jego identyfikator. */
     public function create(NewTournament $tournament, string $inviteCode): int;
 
+    /**
+     * Zapisuje nowe ustawienia turnieju czekającego na drabinkę. Status zapisów
+     * (open/closed) wynika z nowego terminu zapisów względem $now.
+     */
+    public function update(int $tournamentId, NewTournament $tournament, \DateTimeImmutable $now): UpdateTournamentResult;
+
     public function inviteCodeExists(string $inviteCode): bool;
 
     public function isParticipant(int $tournamentId, int $userId): bool;

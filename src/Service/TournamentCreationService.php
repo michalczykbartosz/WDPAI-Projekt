@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace App\Service;
 
-use App\Model\FinishRule;
-use App\Model\NewTournament;
 use App\Repository\TournamentRepositoryInterface;
 use DateTimeImmutable;
 
@@ -37,20 +35,7 @@ final class TournamentCreationService
             throw new ValidationException($errors);
         }
 
-        $tournament = new NewTournament(
-            $organizerId,
-            $input['name'],
-            $input['description'] !== '' ? $input['description'] : null,
-            $input['location'],
-            TournamentValidator::parseDateTime($input['starts_at']),
-            TournamentValidator::parseDateTime($input['registration_deadline']),
-            TournamentValidator::parseInt($input['max_players']),
-            TournamentValidator::parseInt($input['starting_score']),
-            FinishRule::from($input['finish_rule']),
-            TournamentValidator::parseInt($input['legs_to_win']),
-            TournamentValidator::parseInt($input['semifinal_legs_to_win']),
-            TournamentValidator::parseInt($input['final_legs_to_win']),
-        );
+        $tournament = TournamentValidator::toTournamentData($organizerId, $input);
 
         return $this->tournaments->create($tournament, $this->generateInviteCode());
     }

@@ -28,6 +28,8 @@ $routing->get('/tournaments/code/{code:[A-Z0-9]{6}}', TournamentController::clas
 $routing->post('/tournaments/{id}/register', TournamentController::class, 'register');
 $routing->post('/tournaments/{id}/withdraw', TournamentController::class, 'withdraw');
 $routing->post('/tournaments/{id}/bracket', TournamentController::class, 'generateBracket');
+$routing->get('/tournaments/{id}/edit', TournamentController::class, 'edit');
+$routing->post('/tournaments/{id}/edit', TournamentController::class, 'update');
 $routing->post('/matches/{id}/result', MatchController::class, 'submitResult');
 $routing->get('/organizer/create', TournamentController::class, 'create');
 $routing->post('/organizer/create', TournamentController::class, 'store');

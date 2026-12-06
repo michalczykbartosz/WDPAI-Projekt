@@ -217,6 +217,57 @@ final class PdoTournamentRepository extends PdoRepository implements TournamentR
         return (int) $row['id'];
     }
 
+    public function update(int $tournamentId, NewTournament $tournament, DateTimeImmutable $now): UpdateTournamentResult
+    {
+        return $this->transaction(function () use ($tournamentId, $tournament, $now): UpdateTournamentResult {
+            $current = $this->fetchOne(<<<'SQL'
+                SELECT t.status, (SELECT count(*) FROM tournament_participants tp WHERE tp.tournament_id = t.id) AS registered
+                FROM tournaments t
+                WHERE t.id = :id
+                FOR UPDATE
+                SQL, ['id' => $tournamentId]);
+
+            if ($current === null || !TournamentStatus::from($current['status'])->awaitsBracket()) {
+                return UpdateTournamentResult::Locked;
+            }
+
+            if ((int) $current['registered'] > $tournament->maxPlayers) {
+                return UpdateTournamentResult::TooManyPlayers;
+            }
+
+            // Status zapisów wynika z nowego terminu: przesunięty w przyszłość otwiera
+            // zapisy ponownie, a termin, który już minął, je zamyka.
+            $status = $tournament->registrationDeadline > $now ? TournamentStatus::Open : TournamentStatus::Closed;
+
+            $this->execute(<<<'SQL'
+                UPDATE tournaments
+                SET name = :name, description = :description, location = :location,
+                    starts_at = :starts_at, registration_deadline = :registration_deadline,
+                    max_players = :max_players, starting_score = :starting_score,
+                    finish_rule = CAST(:finish_rule AS finish_rule), legs_to_win = :legs_to_win,
+                    semifinal_legs_to_win = :semifinal_legs_to_win, final_legs_to_win = :final_legs_to_win,
+                    status = CAST(:status AS tournament_status)
+                WHERE id = :id
+                SQL, [
+                'name' => $tournament->name,
+                'description' => $tournament->description,
+                'location' => $tournament->location,
+                'starts_at' => $tournament->startsAt->format(DATE_ATOM),
+                'registration_deadline' => $tournament->registrationDeadline->format(DATE_ATOM),
+                'max_players' => $tournament->maxPlayers,
+                'starting_score' => $tournament->startingScore,
+                'finish_rule' => $tournament->finishRule->value,
+                'legs_to_win' => $tournament->legsToWin,
+                'semifinal_legs_to_win' => $tournament->semifinalLegsToWin,
+                'final_legs_to_win' => $tournament->finalLegsToWin,
+                'status' => $status->value,
+                'id' => $tournamentId,
+            ]);
+
+            return UpdateTournamentResult::Updated;
+        });
+    }
+
     public function inviteCodeExists(string $inviteCode): bool
     {
         $row = $this->fetchOne(

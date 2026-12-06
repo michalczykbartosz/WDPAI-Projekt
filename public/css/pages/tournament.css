@@ -57,6 +57,22 @@
 .tournament-layout__aside {
     position: sticky;
     top: 96px;
+    display: grid;
+    gap: var(--space-lg);
+}
+
+.manage-card {
+    display: grid;
+    gap: var(--space-sm);
+}
+
+.manage-card .card__heading {
+    margin-bottom: var(--space-xs);
+}
+
+.manage-card .form-hint {
+    margin: 0;
+    font-size: var(--text-xs);
 }
 
 .card__heading {

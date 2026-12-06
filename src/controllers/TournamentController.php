@@ -17,6 +17,9 @@ use App\Service\BracketGenerationException;
 use App\Service\BracketService;
 use App\Service\MatchResultService;
 use App\Service\TournamentCreationService;
+use App\Service\TournamentManagementError;
+use App\Service\TournamentManagementException;
+use App\Service\TournamentManagementService;
 use App\Service\TournamentRegistrationError;
 use App\Service\TournamentRegistrationException;
 use App\Service\TournamentRegistrationService;
@@ -55,6 +58,7 @@ final class TournamentController extends AppController
         private readonly TournamentRegistrationService $registrations,
         private readonly BracketService $brackets,
         private readonly MatchResultService $results,
+        private readonly TournamentManagementService $management,
     ) {
         parent::__construct();
     }
@@ -117,7 +121,7 @@ final class TournamentController extends AppController
             return;
         }
 
-        $this->renderCreateForm([], self::CREATE_FORM_DEFAULTS);
+        $this->renderTournamentForm([], self::CREATE_FORM_DEFAULTS);
     }
 
     public function store(): void
@@ -138,7 +142,7 @@ final class TournamentController extends AppController
             $tournamentId = $this->creation->create($organizerId, $input);
         } catch (ValidationException $exception) {
             http_response_code(422);
-            $this->renderCreateForm($exception->errors, $input);
+            $this->renderTournamentForm($exception->errors, $input);
             return;
         }
 
@@ -257,14 +261,116 @@ final class TournamentController extends AppController
     }
 
     /**
+     * Formularz edycji ustawień turnieju (tylko organizator tego turnieju, przed losowaniem drabinki).
+     */
+    public function edit(string $id): void
+    {
+        $tournament = $this->findEditableOrFail($id);
+
+        if ($tournament === null) {
+            return;
+        }
+
+        $old = [
+            'name' => $tournament->name,
+            'description' => $tournament->description ?? '',
+            'location' => $tournament->location,
+            'max_players' => (string) $tournament->maxPlayers,
+            'starting_score' => (string) $tournament->startingScore,
+            'finish_rule' => $tournament->finishRule->value,
+            'legs_to_win' => (string) $tournament->legsToWin,
+            'semifinal_legs_to_win' => (string) $tournament->semifinalLegsToWin,
+            'final_legs_to_win' => (string) $tournament->finalLegsToWin,
+            'starts_at' => TournamentValidator::formatDateTime($tournament->startsAt),
+            'registration_deadline' => TournamentValidator::formatDateTime($tournament->registrationDeadline),
+        ];
+
+        $this->renderTournamentForm([], $old, $tournament);
+    }
+
+    public function update(string $id): void
+    {
+        $tournament = $this->findEditableOrFail($id);
+
+        if ($tournament === null) {
+            return;
+        }
+
+        $input = [];
+
+        foreach (TournamentValidator::FIELDS as $field) {
+            $input[$field] = $this->postString($field);
+        }
+
+        try {
+            $this->management->update($tournament->id, $tournament->organizerId, $input);
+        } catch (ValidationException $exception) {
+            http_response_code(422);
+            $this->renderTournamentForm($exception->errors, $input, $tournament);
+            return;
+        } catch (TournamentManagementException $exception) {
+            $this->session->flash('manage.error.' . $exception->error->value);
+            $this->redirect('/tournaments/' . $tournament->id);
+            return;
+        }
+
+        $this->session->flash('flash.tournament_updated');
+        $this->redirect('/tournaments/' . $tournament->id);
+    }
+
+    /**
+     * Wspólne sprawdzenie dla stron zarządzania turniejem. Zwraca null, gdy odpowiedź
+     * (strona błędu albo przekierowanie z komunikatem) została już wysłana.
+     */
+    private function findEditableOrFail(string $id): ?Tournament
+    {
+        $tournamentId = $this->parseId($id);
+
+        if ($tournamentId === null) {
+            $this->badRequest();
+            return null;
+        }
+
+        if ($this->denyUnlessRole(UserRole::Organizer)) {
+            return null;
+        }
+
+        $organizerId = $this->auth->userId() ?? throw new \LogicException('Role guard passed without a logged-in user.');
+
+        try {
+            return $this->management->findEditable($tournamentId, $organizerId);
+        } catch (TournamentManagementException $exception) {
+            match ($exception->error) {
+                TournamentManagementError::NotFound => $this->notFound(),
+                TournamentManagementError::NotOwner => $this->forbidden(),
+                TournamentManagementError::Locked => $this->redirectWithFlash($tournamentId, 'manage.error.locked'),
+            };
+
+            return null;
+        }
+    }
+
+    private function redirectWithFlash(int $tournamentId, string $messageKey): void
+    {
+        $this->session->flash($messageKey);
+        $this->redirect('/tournaments/' . $tournamentId);
+    }
+
+    /**
+     * Formularz tworzenia albo – gdy podano $tournament – edycji turnieju.
+     *
      * @param array<string, string> $errors
      * @param array<string, string> $old
      */
-    private function renderCreateForm(array $errors, array $old): void
+    private function renderTournamentForm(array $errors, array $old, ?Tournament $tournament = null): void
     {
         $this->render('organizer-create', [
-            'pageTitle' => $this->translator->get('title.organizer_create'),
-            'activePage' => 'organizer',
+            'pageTitle' => $tournament === null
+                ? $this->translator->get('title.organizer_create')
+                : $this->translator->get('title.tournament_edit', ['name' => $tournament->name]),
+            'activePage' => $tournament === null ? 'organizer' : 'tournaments',
+            'editedTournament' => $tournament,
+            'formAction' => $tournament === null ? '/organizer/create' : '/tournaments/' . $tournament->id . '/edit',
             'errors' => $errors,
             'old' => $old,
             'startingScoreOptions' => Tournament::STARTING_SCORES,
@@ -299,6 +405,9 @@ final class TournamentController extends AppController
             'canWithdraw' => $this->auth->role() === UserRole::Player
                 && $this->registrations->canWithdraw($tournament, $isRegistered),
             'canGenerateBracket' => $this->canGenerateBracket($tournament),
+            'canEdit' => $userId !== null
+                && $this->auth->role() === UserRole::Organizer
+                && $this->management->canEdit($tournament, $userId),
             'canEnterResult' => fn (GameMatch $match): bool => $this->results->canSubmit(
                 $match,
                 $tournament,

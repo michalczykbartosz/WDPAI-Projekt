@@ -12,18 +12,21 @@ $invalidAttributes = static fn (string $field): string => isset($errors[$field])
     : '';
 
 $selected = static fn (string $field, string $value): string => $old[$field] === $value ? ' selected' : '';
+
+// Ten sam formularz służy do tworzenia i edycji turnieju
+$isEdit = $editedTournament !== null;
 ?>
 <link rel="stylesheet" href="<?= $asset('/css/pages/forms.css') ?>">
 
 <header class="page-header">
     <div class="page-header__text">
         <span class="eyebrow"><?= $t('nav.organizer') ?></span>
-        <h1><?= $t('organizer.title') ?></h1>
-        <p><?= $t('organizer.subtitle') ?></p>
+        <h1><?= $isEdit ? $t('organizer.edit_title') : $t('organizer.title') ?></h1>
+        <p><?= $isEdit ? $t('organizer.edit_subtitle') : $t('organizer.subtitle') ?></p>
     </div>
 </header>
 
-<form action="/organizer/create" method="post" class="organizer-form" novalidate data-validate>
+<form action="<?= htmlspecialchars($formAction) ?>" method="post" class="organizer-form" novalidate data-validate>
     <?php require __DIR__ . '/partials/csrf-field.html.php'; ?>
 
     <fieldset>
@@ -104,7 +107,7 @@ $selected = static fn (string $field, string $value): string => $old[$field] ===
             <div class="form-field">
                 <label for="starts_at"><?= $t('organizer.starts_at') ?></label>
                 <input type="datetime-local" id="starts_at" name="starts_at" required
-                       data-future="validation.tournament.starts_at_past"
+                       <?= $isEdit ? '' : 'data-future="validation.tournament.starts_at_past"' ?>
                        value="<?= htmlspecialchars($old['starts_at']) ?>"<?= $invalidAttributes('starts_at') ?>>
                 <?= $fieldError('starts_at') ?>
             </div>
@@ -112,7 +115,7 @@ $selected = static fn (string $field, string $value): string => $old[$field] ===
             <div class="form-field">
                 <label for="registration_deadline"><?= $t('organizer.deadline') ?></label>
                 <input type="datetime-local" id="registration_deadline" name="registration_deadline" required
-                       data-future="validation.tournament.deadline_past"
+                       <?= $isEdit ? '' : 'data-future="validation.tournament.deadline_past"' ?>
                        data-not-after="starts_at" data-not-after-message="validation.tournament.deadline_after_start"
                        value="<?= htmlspecialchars($old['registration_deadline']) ?>"<?= $invalidAttributes('registration_deadline') ?>>
                 <?= $fieldError('registration_deadline') ?>
@@ -129,7 +132,7 @@ $selected = static fn (string $field, string $value): string => $old[$field] ===
     </fieldset>
 
     <div class="organizer-form__footer">
-        <a href="/tournaments" class="btn btn--secondary"><?= $t('organizer.cancel') ?></a>
-        <button type="submit"><?= $t('organizer.submit') ?></button>
+        <a href="<?= $isEdit ? '/tournaments/' . $editedTournament->id : '/tournaments' ?>" class="btn btn--secondary"><?= $t('organizer.cancel') ?></a>
+        <button type="submit"><?= $isEdit ? $t('organizer.save_changes') : $t('organizer.submit') ?></button>
     </div>
 </form>

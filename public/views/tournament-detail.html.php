@@ -133,6 +133,14 @@ $capacityPercent = $tournament->maxPlayers > 0
             <?php endif; ?>
             <p id="register-feedback" role="status"></p>
         </section>
+
+        <?php if ($canEdit): ?>
+            <section class="card manage-card">
+                <h2 class="card__heading"><?= $t('manage.title') ?></h2>
+                <a href="/tournaments/<?= $tournament->id ?>/edit" class="btn btn--secondary btn--block"><?= $t('manage.edit') ?></a>
+                <p class="text-muted form-hint"><?= $t('manage.edit_hint') ?></p>
+            </section>
+        <?php endif; ?>
     </aside>
 </div>
 
