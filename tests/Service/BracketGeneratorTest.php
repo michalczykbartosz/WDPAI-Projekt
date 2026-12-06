@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Tests\Service;
 
 use App\Model\Bracket;
+use App\Model\BracketFormat;
+use App\Model\MatchBracket;
 use App\Model\PlannedMatch;
 use App\Service\BracketGenerator;
 use PHPUnit\Framework\TestCase;
@@ -168,6 +170,49 @@ final class BracketGeneratorTest extends TestCase
     }
 
     /** Stały seed generatora liczb losowych – wyniki testów są powtarzalne. */
+    // --- do dwóch porażek ---
+
+    public function testDoubleEliminationAddsLosersBracketAndGrandFinal(): void
+    {
+        $bracket = $this->generator()->generate(range(1, 8), BracketFormat::DoubleElimination);
+
+        self::assertCount(7, $this->matchesIn($bracket, MatchBracket::Winners));
+        // 2 + 2 + 1 + 1 meczów w czterech rundach drabinki przegranych
+        self::assertCount(6, $this->matchesIn($bracket, MatchBracket::Losers));
+        self::assertCount(1, $this->matchesIn($bracket, MatchBracket::GrandFinal));
+        self::assertSame([], array_filter($bracket->matches, static fn (PlannedMatch $match): bool => $match->byeSlot !== null));
+    }
+
+    public function testDoubleEliminationMarksEmptyLosersSlotsAfterByes(): void
+    {
+        // 5 graczy w drabince na 8: wolne losy w meczach 1, 2 i 3 pierwszej rundy
+        $bracket = $this->generator()->generate(range(1, 5), BracketFormat::DoubleElimination);
+
+        $losersFirstRound = $bracket->matchesInRound(1, MatchBracket::Losers);
+        $losersSecondRound = $bracket->matchesInRound(2, MatchBracket::Losers);
+
+        // Mecz 1 rundy 1 (przegrani z meczów 1 i 2 – obu nie ma) w ogóle nie powstaje
+        self::assertCount(1, $losersFirstRound);
+        self::assertSame(2, $losersFirstRound[0]->position);
+        self::assertSame(1, $losersFirstRound[0]->byeSlot);
+        // ...więc w rundzie 2 jego zwycięzca nie pojawi się na pozycji 1
+        self::assertSame(1, $losersSecondRound[0]->byeSlot);
+        self::assertNull($losersSecondRound[1]->byeSlot);
+    }
+
+    public function testDoubleEliminationNeedsThreePlayers(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+
+        $this->generator()->generate([1, 2], BracketFormat::DoubleElimination);
+    }
+
+    /** @return list<PlannedMatch> */
+    private function matchesIn(Bracket $bracket, MatchBracket $part): array
+    {
+        return array_values(array_filter($bracket->matches, static fn (PlannedMatch $match): bool => $match->bracket === $part));
+    }
+
     private function generator(int $seed = 2026): BracketGenerator
     {
         return new BracketGenerator(new Randomizer(new Mt19937($seed)));
