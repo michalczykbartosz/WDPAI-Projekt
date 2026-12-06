@@ -24,6 +24,9 @@ final readonly class GameMatch
         public ?DateTimeImmutable $playedAt,
         public int $legsToWin = 3,
         public bool $walkover = false,
+        public MatchBracket $bracket = MatchBracket::Winners,
+        /** Pozycja, na którą nikt nie trafi (wolny los w drabince przegranych). */
+        public ?int $byeSlot = null,
     ) {
     }
 

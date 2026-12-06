@@ -3,8 +3,8 @@ $hasScore = $match->player1Legs !== null && $match->player2Legs !== null;
 $emptySlot = $match->isBye() ? $t('bracket.bye') : $t('bracket.tbd');
 // Każdy wiersz karty to jeden zawodnik: nazwa, wynik w legach i wyróżnienie zwycięzcy
 $slots = [
-    ['id' => $match->player1Id, 'name' => $match->player1Name, 'legs' => $match->player1Legs],
-    ['id' => $match->player2Id, 'name' => $match->player2Name, 'legs' => $match->player2Legs],
+    ['id' => $match->player1Id, 'name' => $match->player1Name, 'legs' => $match->player1Legs, 'number' => 1],
+    ['id' => $match->player2Id, 'name' => $match->player2Name, 'legs' => $match->player2Legs, 'number' => 2],
 ];
 ?>
 <article class="bracket__match bracket__match--<?= $hasScore ? 'finished' : 'pending' ?>" aria-label="<?= $t('bracket.match', ['id' => $match->id]) ?>">
@@ -19,7 +19,7 @@ $slots = [
             $isLoser = $match->winnerId !== null && $slot['id'] !== null && !$isWinner;
             ?>
             <li class="bracket__player<?= $isWinner ? ' bracket__player--winner' : '' ?><?= $isLoser ? ' bracket__player--loser' : '' ?><?= $slot['name'] === null ? ' bracket__player--empty' : '' ?>">
-                <span class="bracket__player-name"><?= $slot['name'] !== null ? htmlspecialchars($slot['name']) : $emptySlot ?></span>
+                <span class="bracket__player-name"><?= $slot['name'] !== null ? htmlspecialchars($slot['name']) : ($match->byeSlot === $slot['number'] ? $t('bracket.bye') : $emptySlot) ?></span>
                 <span class="bracket__player-score"><?= $hasScore ? $slot['legs'] : ($match->walkover && $isWinner ? $t('bracket.walkover_short') : '–') ?></span>
             </li>
         <?php endforeach; ?>

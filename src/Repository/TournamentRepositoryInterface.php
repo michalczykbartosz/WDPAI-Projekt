@@ -76,7 +76,7 @@ interface TournamentRepositoryInterface
      */
     public function closeExpiredRegistrations(): array;
 
-    /** @param array<int, int> $legsPerRound numer rundy => legi do wygrania meczu w tej rundzie */
+    /** @param array<string, int> $legsPerRound "część:runda" (np. "winners:2") => legi do wygrania meczu w tej rundzie */
     public function saveBracket(int $tournamentId, Bracket $bracket, array $legsPerRound): bool;
 
     public function findMatch(int $matchId): ?GameMatch;

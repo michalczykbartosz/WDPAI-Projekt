@@ -5,8 +5,12 @@ declare(strict_types=1);
 namespace App\Repository;
 
 use App\Model\Bracket;
+use App\Model\BracketFormat;
+use App\Model\BracketRouter;
+use App\Model\BracketSlot;
 use App\Model\FinishRule;
 use App\Model\GameMatch;
+use App\Model\MatchBracket;
 use App\Model\MatchResult;
 use App\Model\MatchStatus;
 use App\Model\NewTournament;
@@ -85,7 +89,7 @@ final class PdoTournamentRepository extends PdoRepository implements TournamentR
     public function findMatches(int $tournamentId): array
     {
         $rows = $this->fetchAll(
-            self::SELECT_MATCH . ' WHERE m.tournament_id = :tournament_id ORDER BY m.round, m.position',
+            self::SELECT_MATCH . ' WHERE m.tournament_id = :tournament_id ORDER BY m.bracket, m.round, m.position',
             ['tournament_id' => $tournamentId],
         );
 
@@ -103,17 +107,9 @@ final class PdoTournamentRepository extends PdoRepository implements TournamentR
     {
         return $this->transaction(function () use ($matchId, $result): SaveMatchResultOutcome {
             // Blokada meczu: dwa równoczesne zapisy tego samego wyniku nie przejdą oba
-            $match = $this->fetchOne(
-                'SELECT tournament_id, round, position, player1_id, player2_id, status FROM matches WHERE id = :id FOR UPDATE',
-                ['id' => $matchId],
-            );
+            $match = $this->lockPlayableMatch($matchId);
 
-            if (
-                $match === null
-                || $match['status'] !== MatchStatus::Pending->value
-                || $match['player1_id'] === null
-                || $match['player2_id'] === null
-            ) {
+            if ($match === null) {
                 return SaveMatchResultOutcome::NotPlayable;
             }
 
@@ -136,33 +132,21 @@ final class PdoTournamentRepository extends PdoRepository implements TournamentR
             $this->insertStats($matchId, $player1Id, $result->player1Stats);
             $this->insertStats($matchId, $player2Id, $result->player2Stats);
 
-            return $this->advanceWinner(
-                (int) $match['tournament_id'],
-                (int) $match['round'],
-                (int) $match['position'],
-                $winnerId,
-            );
+            return $this->advance($match, $winnerId, $winnerId === $player1Id ? $player2Id : $player1Id);
         });
     }
 
     public function awardWalkover(int $matchId, int $winnerSlot): SaveMatchResultOutcome
     {
         return $this->transaction(function () use ($matchId, $winnerSlot): SaveMatchResultOutcome {
-            $match = $this->fetchOne(
-                'SELECT tournament_id, round, position, player1_id, player2_id, status FROM matches WHERE id = :id FOR UPDATE',
-                ['id' => $matchId],
-            );
+            $match = $this->lockPlayableMatch($matchId);
 
-            if (
-                $match === null
-                || $match['status'] !== MatchStatus::Pending->value
-                || $match['player1_id'] === null
-                || $match['player2_id'] === null
-            ) {
+            if ($match === null) {
                 return SaveMatchResultOutcome::NotPlayable;
             }
 
             $winnerId = (int) ($winnerSlot === 1 ? $match['player1_id'] : $match['player2_id']);
+            $loserId = (int) ($winnerSlot === 1 ? $match['player2_id'] : $match['player1_id']);
 
             // Bez legów i statystyk – mecz nie był rozegrany
             $this->execute(<<<'SQL'
@@ -171,12 +155,7 @@ final class PdoTournamentRepository extends PdoRepository implements TournamentR
                 WHERE id = :id
                 SQL, ['winner_id' => $winnerId, 'id' => $matchId]);
 
-            return $this->advanceWinner(
-                (int) $match['tournament_id'],
-                (int) $match['round'],
-                (int) $match['position'],
-                $winnerId,
-            );
+            return $this->advance($match, $winnerId, $loserId);
         });
     }
 
@@ -195,30 +174,118 @@ final class PdoTournamentRepository extends PdoRepository implements TournamentR
     }
 
     /**
-     * Zwycięzca meczu z pozycji p trafia do meczu ceil(p / 2) w następnej rundzie:
-     * z nieparzystej pozycji jako gracz 1, z parzystej jako gracz 2. Bez następnej
-     * rundy był to finał – turniej się kończy.
+     * Blokuje mecz do końca transakcji i zwraca go, jeśli czeka na wynik (znani obaj gracze).
+     * Dwa równoczesne zapisy wyniku tego samego meczu nie przejdą oba.
+     *
+     * @return array<string, mixed>|null
      */
-    private function advanceWinner(int $tournamentId, int $round, int $position, int $winnerId): SaveMatchResultOutcome
+    private function lockPlayableMatch(int $matchId): ?array
     {
-        $next = $this->fetchOne(
-            'SELECT id FROM matches WHERE tournament_id = :tournament_id AND round = :round AND position = :position FOR UPDATE',
-            ['tournament_id' => $tournamentId, 'round' => $round + 1, 'position' => intdiv($position + 1, 2)],
-        );
+        $match = $this->fetchOne(<<<'SQL'
+            SELECT tournament_id, bracket, round, position, player1_id, player2_id, status
+            FROM matches
+            WHERE id = :id
+            FOR UPDATE
+            SQL, ['id' => $matchId]);
 
-        if ($next === null) {
+        if (
+            $match === null
+            || $match['status'] !== MatchStatus::Pending->value
+            || $match['player1_id'] === null
+            || $match['player2_id'] === null
+        ) {
+            return null;
+        }
+
+        return $match;
+    }
+
+    /**
+     * Przenosi zwycięzcę (i w systemie do dwóch porażek – przegranego) na kolejne miejsca
+     * w drabince. Gdy zwycięzca nie ma dokąd przejść, był to ostatni mecz – turniej się kończy.
+     *
+     * @param array<string, mixed> $match wiersz meczu (tournament_id, bracket, round, position)
+     */
+    private function advance(array $match, int $winnerId, ?int $loserId): SaveMatchResultOutcome
+    {
+        $tournamentId = (int) $match['tournament_id'];
+        $router = $this->routerFor($tournamentId);
+        $bracket = MatchBracket::from($match['bracket']);
+        $round = (int) $match['round'];
+        $position = (int) $match['position'];
+
+        $winnerSlot = $router->winnerDestination($bracket, $round, $position);
+
+        if ($winnerSlot === null) {
             $this->execute("UPDATE tournaments SET status = 'finished' WHERE id = :id", ['id' => $tournamentId]);
 
             return SaveMatchResultOutcome::TournamentFinished;
         }
 
-        $sql = $position % 2 === 1
-            ? 'UPDATE matches SET player1_id = :winner_id WHERE id = :id'
-            : 'UPDATE matches SET player2_id = :winner_id WHERE id = :id';
+        $this->placePlayer($tournamentId, $winnerSlot, $winnerId, $router);
 
-        $this->execute($sql, ['winner_id' => $winnerId, 'id' => (int) $next['id']]);
+        $loserSlot = $loserId !== null ? $router->loserDestination($bracket, $round, $position) : null;
+
+        if ($loserSlot !== null) {
+            $this->placePlayer($tournamentId, $loserSlot, $loserId, $router);
+        }
 
         return SaveMatchResultOutcome::Saved;
+    }
+
+    /**
+     * Wpisuje gracza do meczu. Jeśli drugie miejsce w tym meczu na pewno zostanie puste
+     * (bye_slot), gracz od razu wygrywa bez gry i przechodzi dalej.
+     */
+    private function placePlayer(int $tournamentId, BracketSlot $slot, int $playerId, BracketRouter $router): void
+    {
+        $target = $this->fetchOne(<<<'SQL'
+            SELECT id, bye_slot FROM matches
+            WHERE tournament_id = :tournament_id AND bracket = CAST(:bracket AS match_bracket)
+              AND round = :round AND position = :position
+            FOR UPDATE
+            SQL, [
+            'tournament_id' => $tournamentId,
+            'bracket' => $slot->bracket->value,
+            'round' => $slot->round,
+            'position' => $slot->position,
+        ]);
+
+        if ($target === null) {
+            return;
+        }
+
+        $sql = $slot->slot === 1
+            ? 'UPDATE matches SET player1_id = :player_id WHERE id = :id'
+            : 'UPDATE matches SET player2_id = :player_id WHERE id = :id';
+        $this->execute($sql, ['player_id' => $playerId, 'id' => (int) $target['id']]);
+
+        if ($target['bye_slot'] === null) {
+            return;
+        }
+
+        $this->execute(
+            "UPDATE matches SET winner_id = :player_id, status = 'finished', played_at = now() WHERE id = :id",
+            ['player_id' => $playerId, 'id' => (int) $target['id']],
+        );
+
+        $nextSlot = $router->winnerDestination($slot->bracket, $slot->round, $slot->position);
+
+        if ($nextSlot !== null) {
+            $this->placePlayer($tournamentId, $nextSlot, $playerId, $router);
+        }
+    }
+
+    private function routerFor(int $tournamentId): BracketRouter
+    {
+        $row = $this->fetchOne(<<<'SQL'
+            SELECT t.bracket_format,
+                   (SELECT max(m.round) FROM matches m WHERE m.tournament_id = t.id AND m.bracket = 'winners') AS winners_rounds
+            FROM tournaments t
+            WHERE t.id = :id
+            SQL, ['id' => $tournamentId]);
+
+        return new BracketRouter(BracketFormat::from($row['bracket_format']), (int) $row['winners_rounds']);
     }
 
     public function create(NewTournament $tournament, string $inviteCode): int
@@ -227,11 +294,11 @@ final class PdoTournamentRepository extends PdoRepository implements TournamentR
             INSERT INTO tournaments (
                 organizer_id, name, description, location, starts_at, registration_deadline,
                 max_players, starting_score, finish_rule, legs_to_win, semifinal_legs_to_win, final_legs_to_win,
-                invite_code, status
+                bracket_format, invite_code, status
             ) VALUES (
                 :organizer_id, :name, :description, :location, :starts_at, :registration_deadline,
                 :max_players, :starting_score, CAST(:finish_rule AS finish_rule), :legs_to_win, :semifinal_legs_to_win,
-                :final_legs_to_win, :invite_code, 'open'
+                :final_legs_to_win, CAST(:bracket_format AS bracket_format), :invite_code, 'open'
             )
             RETURNING id
             SQL, [
@@ -247,6 +314,7 @@ final class PdoTournamentRepository extends PdoRepository implements TournamentR
             'legs_to_win' => $tournament->legsToWin,
             'semifinal_legs_to_win' => $tournament->semifinalLegsToWin,
             'final_legs_to_win' => $tournament->finalLegsToWin,
+            'bracket_format' => $tournament->bracketFormat->value,
             'invite_code' => $inviteCode,
         ]);
 
@@ -282,6 +350,7 @@ final class PdoTournamentRepository extends PdoRepository implements TournamentR
                     max_players = :max_players, starting_score = :starting_score,
                     finish_rule = CAST(:finish_rule AS finish_rule), legs_to_win = :legs_to_win,
                     semifinal_legs_to_win = :semifinal_legs_to_win, final_legs_to_win = :final_legs_to_win,
+                    bracket_format = CAST(:bracket_format AS bracket_format),
                     status = CAST(:status AS tournament_status)
                 WHERE id = :id
                 SQL, [
@@ -296,6 +365,7 @@ final class PdoTournamentRepository extends PdoRepository implements TournamentR
                 'legs_to_win' => $tournament->legsToWin,
                 'semifinal_legs_to_win' => $tournament->semifinalLegsToWin,
                 'final_legs_to_win' => $tournament->finalLegsToWin,
+                'bracket_format' => $tournament->bracketFormat->value,
                 'status' => $status->value,
                 'id' => $tournamentId,
             ]);
@@ -523,13 +593,17 @@ final class PdoTournamentRepository extends PdoRepository implements TournamentR
 
             foreach ($bracket->matches as $match) {
                 $this->execute(<<<'SQL'
-                    INSERT INTO matches (tournament_id, round, position, player1_id, player2_id, winner_id, status, played_at, legs_to_win)
+                    INSERT INTO matches (
+                        tournament_id, bracket, round, position, player1_id, player2_id, winner_id, status, played_at,
+                        legs_to_win, bye_slot
+                    )
                     VALUES (
-                        :tournament_id, :round, :position, :player1_id, :player2_id, :winner_id,
-                        CAST(:status AS match_status), CASE WHEN :is_bye THEN now() END, :legs_to_win
+                        :tournament_id, CAST(:bracket AS match_bracket), :round, :position, :player1_id, :player2_id, :winner_id,
+                        CAST(:status AS match_status), CASE WHEN :is_bye THEN now() END, :legs_to_win, :bye_slot
                     )
                     SQL, [
                     'tournament_id' => $tournamentId,
+                    'bracket' => $match->bracket->value,
                     'round' => $match->round,
                     'position' => $match->position,
                     'player1_id' => $match->player1Id,
@@ -537,7 +611,8 @@ final class PdoTournamentRepository extends PdoRepository implements TournamentR
                     'winner_id' => $match->winnerId,
                     'status' => $match->isBye() ? MatchStatus::Finished->value : MatchStatus::Pending->value,
                     'is_bye' => $match->isBye() ? 'true' : 'false',
-                    'legs_to_win' => $legsPerRound[$match->round],
+                    'legs_to_win' => $legsPerRound[$match->bracket->value . ':' . $match->round],
+                    'bye_slot' => $match->byeSlot,
                 ]);
             }
 
@@ -581,6 +656,7 @@ final class PdoTournamentRepository extends PdoRepository implements TournamentR
             TournamentStatus::from($row['status']),
             (int) $row['registered_players'],
             $row['cancellation_reason'],
+            BracketFormat::from($row['bracket_format']),
         );
     }
 
@@ -615,6 +691,8 @@ final class PdoTournamentRepository extends PdoRepository implements TournamentR
             $row['played_at'] !== null ? new DateTimeImmutable($row['played_at']) : null,
             (int) $row['legs_to_win'],
             (bool) $row['walkover'],
+            MatchBracket::from($row['bracket']),
+            self::nullableInt($row['bye_slot']),
         );
     }
 }

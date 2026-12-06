@@ -85,6 +85,10 @@ $capacityPercent = $tournament->maxPlayers > 0
                     <dd><span class="badge badge--status-<?= $tournament->status->value ?>"><?= $t('status.' . $tournament->status->value) ?></span></dd>
                 </div>
                 <div class="info-grid__wide">
+                    <dt><?= $t('tournament.bracket_format') ?></dt>
+                    <dd><?= $t('bracket_format.' . $tournament->bracketFormat->value) ?></dd>
+                </div>
+                <div class="info-grid__wide">
                     <dt><?= $t('tournament.legs') ?></dt>
                     <dd><?= $t('tournament.legs_summary', [
                         'early' => $tournament->legsToWin,
@@ -217,7 +221,7 @@ $capacityPercent = $tournament->maxPlayers > 0
 <section class="bracket-section">
     <div class="section-header">
         <div>
-            <span class="eyebrow"><?= $t('bracket.eyebrow') ?></span>
+            <span class="eyebrow"><?= $t('bracket_format.' . $tournament->bracketFormat->value) ?></span>
             <h2><?= $t('bracket.title') ?></h2>
         </div>
     </div>
@@ -228,22 +232,33 @@ $capacityPercent = $tournament->maxPlayers > 0
             <button type="submit" class="btn btn--primary"><?= $t('bracket.generate') ?></button>
         </form>
     <?php endif; ?>
-    <?php if (!empty($rounds)): ?>
-        <div class="bracket">
-            <?php foreach ($rounds as $round): ?>
-                <section class="bracket__round" aria-labelledby="round-<?= $round['number'] ?>">
-                    <header class="bracket__round-header">
-                        <h3 id="round-<?= $round['number'] ?>"><?= htmlspecialchars($round['label']) ?></h3>
-                        <p class="text-muted bracket__round-legs"><?= $t('bracket.round_legs', ['legs' => $round['legsToWin']]) ?></p>
-                    </header>
-                    <div class="bracket__matches">
-                        <?php foreach ($round['matches'] as $match): ?>
-                            <?php require __DIR__ . '/partials/match-card.html.php'; ?>
-                        <?php endforeach; ?>
-                    </div>
-                </section>
-            <?php endforeach; ?>
-        </div>
+    <?php if (!empty($bracketSections)): ?>
+        <?php
+        // W systemie do dwóch porażek każda część drabinki ma własny nagłówek (h3), a rundy – h4
+        $hasSections = count($bracketSections) > 1;
+        $roundHeading = $hasSections ? 'h4' : 'h3';
+        ?>
+        <?php foreach ($bracketSections as $section): ?>
+            <?php if ($hasSections): ?>
+                <h3 class="bracket-section__title bracket-section__title--<?= $section['bracket']->value ?>"><?= htmlspecialchars($section['title']) ?></h3>
+            <?php endif; ?>
+            <div class="bracket bracket--<?= $section['bracket']->value ?>">
+                <?php foreach ($section['rounds'] as $round): ?>
+                    <?php $roundId = 'round-' . $section['bracket']->value . '-' . $round['number']; ?>
+                    <section class="bracket__round" aria-labelledby="<?= $roundId ?>">
+                        <header class="bracket__round-header">
+                            <<?= $roundHeading ?> id="<?= $roundId ?>"><?= htmlspecialchars($round['label']) ?></<?= $roundHeading ?>>
+                            <p class="text-muted bracket__round-legs"><?= $t('bracket.round_legs', ['legs' => $round['legsToWin']]) ?></p>
+                        </header>
+                        <div class="bracket__matches">
+                            <?php foreach ($round['matches'] as $match): ?>
+                                <?php require __DIR__ . '/partials/match-card.html.php'; ?>
+                            <?php endforeach; ?>
+                        </div>
+                    </section>
+                <?php endforeach; ?>
+            </div>
+        <?php endforeach; ?>
     <?php else: ?>
         <p class="empty-state"><?= $t('bracket.empty') ?></p>
     <?php endif; ?>

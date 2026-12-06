@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Service;
 
+use App\Model\BracketFormat;
 use App\Model\Participant;
 use App\Model\Tournament;
 use App\Model\TournamentStatus;
@@ -48,16 +49,26 @@ final class BracketService
             $this->tournaments->findParticipants($tournamentId),
         );
 
-        if (count($playerIds) < BracketGenerator::MIN_PLAYERS) {
-            throw new BracketGenerationException(BracketGenerationError::NotEnoughPlayers);
+        if (count($playerIds) < $tournament->bracketFormat->minPlayers()) {
+            throw new BracketGenerationException(
+                $tournament->bracketFormat === BracketFormat::DoubleElimination
+                    ? BracketGenerationError::NotEnoughPlayersForDouble
+                    : BracketGenerationError::NotEnoughPlayers,
+            );
         }
 
-        $bracket = $this->generator->generate($playerIds);
+        $bracket = $this->generator->generate($playerIds, $tournament->bracketFormat);
+        $router = $bracket->router();
 
         // Każdy mecz dostaje liczbę legów swojego etapu (wczesne rundy / półfinał / finał)
         $legsPerRound = [];
-        for ($round = 1; $round <= $bracket->rounds(); $round++) {
-            $legsPerRound[$round] = $tournament->legsToWinForRound($round, $bracket->rounds());
+        foreach ($bracket->matches as $match) {
+            $legsPerRound[$match->bracket->value . ':' . $match->round] = $tournament->legsToWinFor(
+                $match->bracket,
+                $match->round,
+                $router,
+                $bracket->rounds(),
+            );
         }
 
         // Repozytorium jeszcze raz sprawdza status pod blokadą – podwójne kliknięcie

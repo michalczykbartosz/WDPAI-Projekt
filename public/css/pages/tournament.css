@@ -287,6 +287,33 @@
     font-size: var(--text-xs);
 }
 
+/* Drabinka – w systemie do dwóch porażek kilka części, każda z nagłówkiem */
+.bracket-section__title {
+    margin: var(--space-xl) 0 var(--space-md);
+    font-size: var(--text-lg);
+}
+
+.bracket-section__title:first-of-type {
+    margin-top: 0;
+}
+
+.bracket-section__title--losers {
+    color: var(--color-accent);
+}
+
+.bracket-section__title--grand_final {
+    color: var(--color-brand);
+}
+
+.bracket h4 {
+    margin-bottom: var(--space-xs);
+    text-align: center;
+    color: var(--color-brand);
+    font-size: var(--text-xs);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+}
+
 /* Drabinka */
 .bracket-generate {
     display: flex;

@@ -16,6 +16,9 @@ final readonly class PlannedMatch
         public ?int $player1Id,
         public ?int $player2Id,
         public ?int $winnerId = null,
+        public MatchBracket $bracket = MatchBracket::Winners,
+        /** Pozycja (1 albo 2), na którą nikt nie trafi – gracz z drugiej pozycji przejdzie dalej bez gry. */
+        public ?int $byeSlot = null,
     ) {
     }
 

@@ -26,6 +26,7 @@ final class TournamentValidatorTest extends TestCase
         'legs_to_win' => '3',
         'semifinal_legs_to_win' => '5',
         'final_legs_to_win' => '7',
+        'bracket_format' => 'single_elimination',
         'starts_at' => '2026-12-20T18:00',
         'registration_deadline' => '2026-12-19T20:00',
     ];

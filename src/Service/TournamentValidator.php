@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Service;
 
+use App\Model\BracketFormat;
 use App\Model\FinishRule;
 use App\Model\NewTournament;
 use App\Model\Tournament;
@@ -25,6 +26,7 @@ final class TournamentValidator
         'legs_to_win',
         'semifinal_legs_to_win',
         'final_legs_to_win',
+        'bracket_format',
         'starts_at',
         'registration_deadline',
     ];
@@ -63,6 +65,7 @@ final class TournamentValidator
             'legs_to_win' => $this->validateOption($input['legs_to_win'], Tournament::LEGS_TO_WIN_OPTIONS),
             'semifinal_legs_to_win' => $this->validateOption($input['semifinal_legs_to_win'], Tournament::LEGS_TO_WIN_OPTIONS),
             'final_legs_to_win' => $this->validateOption($input['final_legs_to_win'], Tournament::LEGS_TO_WIN_OPTIONS),
+            'bracket_format' => $this->validateBracketFormat($input['bracket_format']),
             'starts_at' => $this->validateStartsAt($input['starts_at'], $startsAt, $unchangedStart ? null : $now),
             'registration_deadline' => $this->validateDeadline(
                 $input['registration_deadline'],
@@ -92,6 +95,7 @@ final class TournamentValidator
             self::parseInt($input['legs_to_win']),
             self::parseInt($input['semifinal_legs_to_win']),
             self::parseInt($input['final_legs_to_win']),
+            BracketFormat::from($input['bracket_format']),
         );
     }
 
@@ -174,6 +178,15 @@ final class TournamentValidator
         return self::parseInt($value) < $current->registeredPlayers
             ? 'validation.tournament.max_players_below_registered'
             : null;
+    }
+
+    private function validateBracketFormat(string $value): ?string
+    {
+        if ($value === '') {
+            return 'validation.required';
+        }
+
+        return BracketFormat::tryFrom($value) === null ? 'validation.invalid_option' : null;
     }
 
     private function validateFinishRule(string $value): ?string

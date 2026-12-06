@@ -25,6 +25,7 @@ final readonly class NewTournament
         public int $legsToWin,
         public int $semifinalLegsToWin,
         public int $finalLegsToWin,
+        public BracketFormat $bracketFormat = BracketFormat::SingleElimination,
     ) {
     }
 }

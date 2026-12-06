@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Model\BracketFormat;
 use App\Model\FinishRule;
 use App\Model\GameMatch;
+use App\Model\MatchBracket;
 use App\Model\Participant;
 use App\Model\Tournament;
 use App\Model\TournamentStatus;
@@ -51,6 +53,7 @@ final class TournamentController extends AppController
         'legs_to_win' => '3',
         'semifinal_legs_to_win' => '5',
         'final_legs_to_win' => '7',
+        'bracket_format' => 'single_elimination',
         'starts_at' => '',
         'registration_deadline' => '',
     ];
@@ -284,6 +287,7 @@ final class TournamentController extends AppController
             'legs_to_win' => (string) $tournament->legsToWin,
             'semifinal_legs_to_win' => (string) $tournament->semifinalLegsToWin,
             'final_legs_to_win' => (string) $tournament->finalLegsToWin,
+            'bracket_format' => $tournament->bracketFormat->value,
             'starts_at' => TournamentValidator::formatDateTime($tournament->startsAt),
             'registration_deadline' => TournamentValidator::formatDateTime($tournament->registrationDeadline),
         ];
@@ -471,6 +475,7 @@ final class TournamentController extends AppController
             'old' => $old,
             'startingScoreOptions' => Tournament::STARTING_SCORES,
             'finishRuleOptions' => FinishRule::cases(),
+            'bracketFormatOptions' => BracketFormat::cases(),
             'maxPlayersOptions' => Tournament::MAX_PLAYERS_OPTIONS,
             'legsToWinOptions' => Tournament::LEGS_TO_WIN_OPTIONS,
             'nameMinLength' => TournamentValidator::NAME_MIN_LENGTH,
@@ -522,7 +527,7 @@ final class TournamentController extends AppController
                 $this->auth->userId(),
                 $this->auth->role(),
             ),
-            'rounds' => $this->groupByRound($this->tournaments->findMatches($tournament->id)),
+            'bracketSections' => $this->groupByBracket($tournament, $this->tournaments->findMatches($tournament->id)),
         ]);
     }
 
@@ -617,33 +622,65 @@ final class TournamentController extends AppController
     }
 
     /**
+     * Mecze pogrupowane na części drabinki (wygranych, przegranych, wielki finał), a w nich na rundy.
+     *
      * @param list<GameMatch> $matches
-     * @return list<array{number: int, label: string, legsToWin: int, matches: list<GameMatch>}>
+     * @return list<array{bracket: MatchBracket, title: string, rounds: list<array{number: int, label: string, legsToWin: int, matches: list<GameMatch>}>}>
      */
-    private function groupByRound(array $matches): array
+    private function groupByBracket(Tournament $tournament, array $matches): array
     {
         // Liczba rund wynika z wygenerowanej drabinki, a nie z limitu miejsc –
         // przy wolnych losach drabinka może być mniejsza niż max_players.
-        $totalRounds = $matches === [] ? 0 : max(array_map(static fn (GameMatch $match): int => $match->round, $matches));
-        $rounds = [];
+        $winnersRounds = 0;
+        $losersRounds = 0;
 
         foreach ($matches as $match) {
-            $rounds[$match->round] ??= [
+            match ($match->bracket) {
+                MatchBracket::Winners => $winnersRounds = max($winnersRounds, $match->round),
+                MatchBracket::Losers => $losersRounds = max($losersRounds, $match->round),
+                MatchBracket::GrandFinal => null,
+            };
+        }
+
+        $isDouble = $tournament->bracketFormat === BracketFormat::DoubleElimination;
+        $sections = [];
+
+        foreach ($matches as $match) {
+            $key = $match->bracket->value;
+            $sections[$key] ??= [
+                'bracket' => $match->bracket,
+                'title' => $this->translator->get('bracket.section.' . $key),
+                'rounds' => [],
+            ];
+            $sections[$key]['rounds'][$match->round] ??= [
                 'number' => $match->round,
-                'label' => $this->roundLabel($match->round, $totalRounds),
+                'label' => $this->roundLabel($match->bracket, $match->round, $winnersRounds, $losersRounds, $isDouble),
                 'legsToWin' => $match->legsToWin,
                 'matches' => [],
             ];
-            $rounds[$match->round]['matches'][] = $match;
+            $sections[$key]['rounds'][$match->round]['matches'][] = $match;
         }
 
-        return array_values($rounds);
+        return array_values(array_map(
+            static fn (array $section): array => [...$section, 'rounds' => array_values($section['rounds'])],
+            $sections,
+        ));
     }
 
-    private function roundLabel(int $round, int $totalRounds): string
+    private function roundLabel(MatchBracket $bracket, int $round, int $winnersRounds, int $losersRounds, bool $isDouble): string
     {
-        return match ($totalRounds - $round) {
-            0 => $this->translator->get('bracket.round.final'),
+        if ($bracket === MatchBracket::GrandFinal) {
+            return $this->translator->get('bracket.round.grand_final');
+        }
+
+        if ($bracket === MatchBracket::Losers) {
+            return $round === $losersRounds
+                ? $this->translator->get('bracket.round.losers_final')
+                : $this->translator->get('bracket.round.number', ['number' => $round]);
+        }
+
+        return match ($winnersRounds - $round) {
+            0 => $this->translator->get($isDouble ? 'bracket.round.winners_final' : 'bracket.round.final'),
             1 => $this->translator->get('bracket.round.semifinals'),
             2 => $this->translator->get('bracket.round.quarterfinals'),
             default => $this->translator->get('bracket.round.number', ['number' => $round]),

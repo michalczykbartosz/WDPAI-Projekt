@@ -30,6 +30,7 @@ final readonly class Tournament
         public TournamentStatus $status,
         public int $registeredPlayers = 0,
         public ?string $cancellationReason = null,
+        public BracketFormat $bracketFormat = BracketFormat::SingleElimination,
     ) {
     }
 
@@ -49,6 +50,24 @@ final readonly class Tournament
             0 => $this->finalLegsToWin,
             1 => $this->semifinalLegsToWin,
             default => $this->legsToWin,
+        };
+    }
+
+    /**
+     * Legi do wygrania meczu z uwzględnieniem systemu rozgrywek. Do dwóch porażek:
+     * wielki finał ma legi finału, finały drabinki wygranych i przegranych – legi półfinałów,
+     * a pozostałe mecze – legi wczesnych rund.
+     */
+    public function legsToWinFor(MatchBracket $bracket, int $round, BracketRouter $router, int $winnersRounds): int
+    {
+        if ($this->bracketFormat === BracketFormat::SingleElimination) {
+            return $this->legsToWinForRound($round, $winnersRounds);
+        }
+
+        return match ($bracket) {
+            MatchBracket::GrandFinal => $this->finalLegsToWin,
+            MatchBracket::Winners => $round === $winnersRounds ? $this->semifinalLegsToWin : $this->legsToWin,
+            MatchBracket::Losers => $round === $router->losersRounds() ? $this->semifinalLegsToWin : $this->legsToWin,
         };
     }
 

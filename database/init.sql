@@ -4,6 +4,8 @@ CREATE TYPE user_role AS ENUM ('PLAYER', 'ORGANIZER');
 CREATE TYPE tournament_status AS ENUM ('draft', 'open', 'closed', 'ongoing', 'finished', 'cancelled');
 CREATE TYPE finish_rule AS ENUM ('double_out', 'single_out');
 CREATE TYPE match_status AS ENUM ('pending', 'finished');
+CREATE TYPE bracket_format AS ENUM ('single_elimination', 'double_elimination');
+CREATE TYPE match_bracket AS ENUM ('winners', 'losers', 'grand_final');
 
 CREATE TABLE users (
     id            BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -60,6 +62,7 @@ CREATE TABLE tournaments (
     legs_to_win           SMALLINT          NOT NULL DEFAULT 3,
     semifinal_legs_to_win SMALLINT          NOT NULL DEFAULT 3,
     final_legs_to_win     SMALLINT          NOT NULL DEFAULT 3,
+    bracket_format        bracket_format    NOT NULL DEFAULT 'single_elimination',
     invite_code           CHAR(6)           NOT NULL,
     status                tournament_status NOT NULL DEFAULT 'draft',
     cancellation_reason   VARCHAR(300),
@@ -94,6 +97,7 @@ CREATE INDEX tournament_participants_user_idx ON tournament_participants (user_i
 CREATE TABLE matches (
     id            BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     tournament_id BIGINT       NOT NULL REFERENCES tournaments (id) ON DELETE RESTRICT,
+    bracket       match_bracket NOT NULL DEFAULT 'winners',
     round         SMALLINT     NOT NULL,
     position      SMALLINT     NOT NULL,
     player1_id    BIGINT       REFERENCES users (id) ON DELETE RESTRICT,
@@ -105,10 +109,13 @@ CREATE TABLE matches (
     legs_to_win   SMALLINT     NOT NULL DEFAULT 3,
     -- Walkower: zwycięzca bez gry (przeciwnik się nie stawił), bez wyniku w legach
     walkover      BOOLEAN      NOT NULL DEFAULT false,
+    -- Pozycja, na którą nikt nie trafi (wolny los w drabince przegranych)
+    bye_slot      SMALLINT,
     played_at     TIMESTAMPTZ,
     created_at    TIMESTAMPTZ  NOT NULL DEFAULT now(),
     updated_at    TIMESTAMPTZ  NOT NULL DEFAULT now(),
-    CONSTRAINT matches_slot_unique UNIQUE (tournament_id, round, position),
+    CONSTRAINT matches_slot_unique UNIQUE (tournament_id, bracket, round, position),
+    CONSTRAINT matches_bye_slot_valid CHECK (bye_slot IS NULL OR bye_slot IN (1, 2)),
     CONSTRAINT matches_round_positive CHECK (round >= 1),
     CONSTRAINT matches_position_positive CHECK (position >= 1),
     CONSTRAINT matches_different_players CHECK (player1_id IS DISTINCT FROM player2_id OR player1_id IS NULL),
@@ -195,7 +202,8 @@ finals AS (
     FROM matches m
     JOIN tournaments t ON t.id = m.tournament_id
     WHERE t.status = 'finished' AND m.status = 'finished'
-    ORDER BY m.tournament_id, m.round DESC
+    -- Ostatni mecz turnieju: wielki finał (do dwóch porażek) albo ostatnia runda drabinki
+    ORDER BY m.tournament_id, m.bracket = 'grand_final' DESC, m.round DESC
 ),
 titles AS (
     SELECT winner_id AS user_id, count(*) AS tournaments_won

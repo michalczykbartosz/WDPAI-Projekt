@@ -11,4 +11,5 @@ enum BracketGenerationError: string
     case NotOwner = 'not_owner';
     case AlreadyGenerated = 'already_generated';
     case NotEnoughPlayers = 'not_enough_players';
+    case NotEnoughPlayersForDouble = 'not_enough_players_double';
 }

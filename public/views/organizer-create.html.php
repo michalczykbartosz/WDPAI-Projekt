@@ -84,6 +84,17 @@ $isEdit = $editedTournament !== null;
             </div>
         </div>
 
+        <div class="form-field">
+            <label for="bracket_format"><?= $t('organizer.bracket_format') ?></label>
+            <select id="bracket_format" name="bracket_format" required aria-describedby="bracket_format-hint"<?= $invalidAttributes('bracket_format') ?>>
+                <?php foreach ($bracketFormatOptions as $format): ?>
+                    <option value="<?= htmlspecialchars($format->value) ?>"<?= $selected('bracket_format', $format->value) ?>><?= $t('bracket_format.' . $format->value) ?></option>
+                <?php endforeach; ?>
+            </select>
+            <p class="text-muted form-hint" id="bracket_format-hint"><?= $t('organizer.bracket_format_hint') ?></p>
+            <?= $fieldError('bracket_format') ?>
+        </div>
+
         <p class="text-muted form-hint" id="legs-hint"><?= $t('organizer.legs_hint') ?></p>
         <div class="form-grid form-grid--3">
             <?php foreach (['legs_to_win' => 'organizer.legs_early', 'semifinal_legs_to_win' => 'organizer.legs_semifinal', 'final_legs_to_win' => 'organizer.legs_final'] as $legsField => $legsLabel): ?>
