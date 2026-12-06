@@ -29,6 +29,7 @@ final readonly class Tournament
         public string $inviteCode,
         public TournamentStatus $status,
         public int $registeredPlayers = 0,
+        public ?string $cancellationReason = null,
     ) {
     }
 

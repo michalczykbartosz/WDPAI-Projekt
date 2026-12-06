@@ -613,6 +613,7 @@ main > .container > article {
 .badge--status-ongoing  { background: var(--color-danger-subtle); color: var(--color-danger); }
 .badge--status-finished { background: var(--color-bg-elevated);   color: var(--color-text-secondary); }
 .badge--status-draft    { background: var(--color-bg-elevated);   color: var(--color-text-muted); }
+.badge--status-cancelled { background: var(--color-danger-subtle); color: var(--color-danger); text-decoration: line-through; }
 .badge--result-win      { background: var(--color-brand-subtle);  color: var(--color-brand); }
 .badge--result-loss     { background: var(--color-danger-subtle); color: var(--color-danger); }
 

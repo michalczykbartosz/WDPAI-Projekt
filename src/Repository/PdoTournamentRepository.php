@@ -268,6 +268,37 @@ final class PdoTournamentRepository extends PdoRepository implements TournamentR
         });
     }
 
+    public function cancel(int $tournamentId, ?string $reason): bool
+    {
+        // Jeden UPDATE z warunkiem na status – równoczesne zakończenie finału albo drugie
+        // kliknięcie nie odwoła turnieju, który już się skończył
+        $row = $this->fetchOne(<<<'SQL'
+            UPDATE tournaments
+            SET status = 'cancelled', cancellation_reason = :reason
+            WHERE id = :id AND status IN ('open', 'closed', 'ongoing')
+            RETURNING id
+            SQL, ['reason' => $reason, 'id' => $tournamentId]);
+
+        return $row !== null;
+    }
+
+    public function findParticipantContacts(int $tournamentId): array
+    {
+        $rows = $this->fetchAll(<<<'SQL'
+            SELECT u.email, pp.display_name
+            FROM tournament_participants tp
+            JOIN users u ON u.id = tp.user_id
+            JOIN player_profiles pp ON pp.user_id = tp.user_id
+            WHERE tp.tournament_id = :tournament_id
+            ORDER BY tp.registered_at
+            SQL, ['tournament_id' => $tournamentId]);
+
+        return array_map(
+            static fn (array $row): array => ['email' => $row['email'], 'displayName' => $row['display_name']],
+            $rows,
+        );
+    }
+
     public function inviteCodeExists(string $inviteCode): bool
     {
         $row = $this->fetchOne(
@@ -448,6 +479,7 @@ final class PdoTournamentRepository extends PdoRepository implements TournamentR
             $row['invite_code'],
             TournamentStatus::from($row['status']),
             (int) $row['registered_players'],
+            $row['cancellation_reason'],
         );
     }
 

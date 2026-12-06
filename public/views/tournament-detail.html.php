@@ -36,6 +36,17 @@ $capacityPercent = $tournament->maxPlayers > 0
     </div>
 </header>
 
+<?php if ($tournament->status === \App\Model\TournamentStatus::Cancelled): ?>
+    <div class="cancelled-banner" role="alert">
+        <strong><?= $t('tournament.cancelled_title') ?></strong>
+        <?php if ($tournament->cancellationReason !== null): ?>
+            <p><?= $t('tournament.cancelled_reason') ?> <?= htmlspecialchars($tournament->cancellationReason) ?></p>
+        <?php else: ?>
+            <p><?= $t('tournament.cancelled_text') ?></p>
+        <?php endif; ?>
+    </div>
+<?php endif; ?>
+
 <div class="tournament-layout">
     <div class="tournament-layout__main">
         <?php if (trim((string) $tournament->description) !== ''): ?>
@@ -134,11 +145,28 @@ $capacityPercent = $tournament->maxPlayers > 0
             <p id="register-feedback" role="status"></p>
         </section>
 
-        <?php if ($canEdit): ?>
+        <?php if ($canEdit || $canCancel): ?>
             <section class="card manage-card">
                 <h2 class="card__heading"><?= $t('manage.title') ?></h2>
-                <a href="/tournaments/<?= $tournament->id ?>/edit" class="btn btn--secondary btn--block"><?= $t('manage.edit') ?></a>
-                <p class="text-muted form-hint"><?= $t('manage.edit_hint') ?></p>
+                <?php if ($canEdit): ?>
+                    <a href="/tournaments/<?= $tournament->id ?>/edit" class="btn btn--secondary btn--block"><?= $t('manage.edit') ?></a>
+                    <p class="text-muted form-hint"><?= $t('manage.edit_hint') ?></p>
+                <?php endif; ?>
+
+                <?php if ($canCancel): ?>
+                    <!-- Rozwijany formularz zamiast okna confirm(): odwołanie wymaga dwóch świadomych kliknięć -->
+                    <details class="cancel-tournament">
+                        <summary><?= $t('manage.cancel') ?></summary>
+                        <form action="/tournaments/<?= $tournament->id ?>/cancel" method="post">
+                            <?php require __DIR__ . '/partials/csrf-field.html.php'; ?>
+                            <label for="cancel-reason"><?= $t('manage.cancel_reason') ?></label>
+                            <textarea id="cancel-reason" name="reason" rows="3" maxlength="<?= $cancellationReasonMaxLength ?>"
+                                      placeholder="<?= $t('manage.cancel_reason_placeholder') ?>"></textarea>
+                            <p class="text-muted form-hint"><?= $t('manage.cancel_hint') ?></p>
+                            <button type="submit" class="btn btn--danger btn--block"><?= $t('manage.cancel_confirm') ?></button>
+                        </form>
+                    </details>
+                <?php endif; ?>
             </section>
         <?php endif; ?>
     </aside>

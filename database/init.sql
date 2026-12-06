@@ -1,7 +1,7 @@
 BEGIN;
 
 CREATE TYPE user_role AS ENUM ('PLAYER', 'ORGANIZER');
-CREATE TYPE tournament_status AS ENUM ('draft', 'open', 'closed', 'ongoing', 'finished');
+CREATE TYPE tournament_status AS ENUM ('draft', 'open', 'closed', 'ongoing', 'finished', 'cancelled');
 CREATE TYPE finish_rule AS ENUM ('double_out', 'single_out');
 CREATE TYPE match_status AS ENUM ('pending', 'finished');
 
@@ -45,6 +45,7 @@ CREATE TABLE tournaments (
     final_legs_to_win     SMALLINT          NOT NULL DEFAULT 3,
     invite_code           CHAR(6)           NOT NULL,
     status                tournament_status NOT NULL DEFAULT 'draft',
+    cancellation_reason   VARCHAR(300),
     created_at            TIMESTAMPTZ       NOT NULL DEFAULT now(),
     updated_at            TIMESTAMPTZ       NOT NULL DEFAULT now(),
     CONSTRAINT tournaments_name_not_blank CHECK (btrim(name) <> ''),

@@ -77,6 +77,7 @@ return [
     'status.ongoing' => 'W trakcie',
     'status.finished' => 'Zakończony',
     'status.draft' => 'Szkic',
+    'status.cancelled' => 'Odwołany',
     'match.status.finished' => 'Zakończony',
     'match.status.pending' => 'Oczekuje',
 
@@ -127,6 +128,9 @@ return [
 
     // Szczegóły turnieju
     'tournament.info' => 'Informacje o turnieju',
+    'tournament.cancelled_title' => 'Turniej został odwołany',
+    'tournament.cancelled_text' => 'Organizator odwołał ten turniej. Zapisy i wpisywanie wyników są wyłączone.',
+    'tournament.cancelled_reason' => 'Powód:',
     'tournament.description' => 'Opis turnieju',
     'tournament.back' => '← Wszystkie turnieje',
     'tournament.registration_title' => 'Zapisy na turniej',
@@ -254,9 +258,16 @@ return [
     'organizer.cancel' => 'Anuluj',
     'flash.tournament_created' => 'Turniej został utworzony i jest otwarty na zapisy.',
     'flash.tournament_updated' => 'Zmiany w turnieju zostały zapisane.',
+    'flash.tournament_cancelled' => 'Turniej został odwołany, a zapisani gracze powiadomieni.',
     'manage.title' => 'Zarządzanie turniejem',
     'manage.edit' => 'Edytuj ustawienia',
     'manage.edit_hint' => 'Nazwa, opis, termin, miejsce i format – do czasu losowania drabinki.',
+    'manage.cancel' => 'Odwołaj turniej…',
+    'manage.cancel_reason' => 'Powód (opcjonalnie):',
+    'manage.cancel_reason_placeholder' => 'np. awaria sali, za mało chętnych',
+    'manage.cancel_hint' => 'Zapisani gracze dostaną e-mail z informacją. Tej operacji nie można cofnąć.',
+    'manage.cancel_confirm' => 'Tak, odwołaj turniej',
+    'manage.error.not_cancellable' => 'Tego turnieju nie można już odwołać – zakończył się albo jest już odwołany.',
     'manage.error.not_found' => 'Ten turniej nie istnieje.',
     'manage.error.not_owner' => 'Tym turniejem zarządza inny organizator.',
     'manage.error.locked' => 'Drabinka jest już wylosowana – ustawień turnieju nie można zmienić.',
@@ -275,6 +286,10 @@ return [
     'mail.registration.button' => 'Zaloguj się',
     'mail.registration.ignore' => 'Jeśli to nie Ty zakładałeś to konto, zignoruj tę wiadomość.',
     'mail.registration.signature' => 'Zespół DartArena',
+    'mail.cancelled.subject' => 'Turniej {name} został odwołany',
+    'mail.cancelled.body' => 'Organizator odwołał turniej {name}, który miał się odbyć {date} w miejscu: {location}. Twój zapis został anulowany.',
+    'mail.cancelled.reason' => 'Powód podany przez organizatora: {reason}',
+    'mail.cancelled.button' => 'Zobacz turniej',
 
     // Walidacja formularzy
     'validation.required' => 'To pole jest wymagane.',
@@ -296,6 +311,7 @@ return [
     'validation.tournament.deadline_past' => 'Zamknięcie zapisów musi być w przyszłości.',
     'validation.tournament.deadline_after_start' => 'Zapisy muszą się zamknąć najpóźniej w chwili rozpoczęcia turnieju.',
     'validation.tournament.max_players_below_registered' => 'Limit miejsc nie może być mniejszy niż liczba już zapisanych graczy.',
+    'validation.tournament.cancellation_reason_too_long' => 'Powód może mieć maksymalnie 300 znaków.',
     'validation.match.legs_invalid' => 'Podaj liczbę legów od 0 do {legs}.',
     'validation.match.winner_legs' => 'Zwycięzca musi wygrać wymaganą w tym meczu liczbę legów ({legs}), a przegrany mniej.',
     'validation.match.average_invalid' => 'Średnia musi być liczbą od 0 do 180 (najwyżej 2 miejsca po przecinku).',

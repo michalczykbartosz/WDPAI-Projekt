@@ -77,6 +77,7 @@ return [
     'status.ongoing' => 'In progress',
     'status.finished' => 'Finished',
     'status.draft' => 'Draft',
+    'status.cancelled' => 'Cancelled',
     'match.status.finished' => 'Finished',
     'match.status.pending' => 'Pending',
 
@@ -127,6 +128,9 @@ return [
 
     // Tournament details
     'tournament.info' => 'Tournament information',
+    'tournament.cancelled_title' => 'This tournament has been cancelled',
+    'tournament.cancelled_text' => 'The organiser cancelled this tournament. Registration and result entry are disabled.',
+    'tournament.cancelled_reason' => 'Reason:',
     'tournament.description' => 'About the tournament',
     'tournament.back' => '← All tournaments',
     'tournament.registration_title' => 'Tournament registration',
@@ -254,9 +258,16 @@ return [
     'organizer.cancel' => 'Cancel',
     'flash.tournament_created' => 'The tournament has been created and is open for registration.',
     'flash.tournament_updated' => 'Tournament changes have been saved.',
+    'flash.tournament_cancelled' => 'The tournament has been cancelled and registered players notified.',
     'manage.title' => 'Manage tournament',
     'manage.edit' => 'Edit settings',
     'manage.edit_hint' => 'Name, description, date, venue and format – until the bracket is drawn.',
+    'manage.cancel' => 'Cancel tournament…',
+    'manage.cancel_reason' => 'Reason (optional):',
+    'manage.cancel_reason_placeholder' => 'e.g. venue unavailable, not enough players',
+    'manage.cancel_hint' => 'Registered players will receive an e-mail. This cannot be undone.',
+    'manage.cancel_confirm' => 'Yes, cancel the tournament',
+    'manage.error.not_cancellable' => 'This tournament can no longer be cancelled – it has finished or is already cancelled.',
     'manage.error.not_found' => 'This tournament does not exist.',
     'manage.error.not_owner' => 'This tournament is managed by another organiser.',
     'manage.error.locked' => 'The bracket has already been drawn – tournament settings can no longer be changed.',
@@ -275,6 +286,10 @@ return [
     'mail.registration.button' => 'Log in',
     'mail.registration.ignore' => 'If you did not create this account, please ignore this e-mail.',
     'mail.registration.signature' => 'The DartArena team',
+    'mail.cancelled.subject' => 'Tournament {name} has been cancelled',
+    'mail.cancelled.body' => 'The organiser cancelled {name}, which was due to take place on {date} at: {location}. Your registration has been cancelled.',
+    'mail.cancelled.reason' => 'Reason given by the organiser: {reason}',
+    'mail.cancelled.button' => 'View tournament',
 
     // Form validation
     'validation.required' => 'This field is required.',
@@ -296,6 +311,7 @@ return [
     'validation.tournament.deadline_past' => 'The registration deadline must be in the future.',
     'validation.tournament.deadline_after_start' => 'Registration must close no later than the tournament start.',
     'validation.tournament.max_players_below_registered' => 'The player limit cannot be lower than the number of players already registered.',
+    'validation.tournament.cancellation_reason_too_long' => 'The reason can be at most 300 characters long.',
     'validation.match.legs_invalid' => 'Enter a number of legs from 0 to {legs}.',
     'validation.match.winner_legs' => 'The winner must win exactly the {legs} legs required in this match and the loser fewer.',
     'validation.match.average_invalid' => 'The average must be a number from 0 to 180 (at most 2 decimal places).',

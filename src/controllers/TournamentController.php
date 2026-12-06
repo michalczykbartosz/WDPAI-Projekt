@@ -34,6 +34,7 @@ final class TournamentController extends AppController
         TournamentStatus::Closed,
         TournamentStatus::Ongoing,
         TournamentStatus::Finished,
+        TournamentStatus::Cancelled,
     ];
     private const SEARCH_MAX_LENGTH = 100;
 
@@ -319,6 +320,46 @@ final class TournamentController extends AppController
     }
 
     /**
+     * Organizator odwołuje swój turniej (formularz POST z opcjonalnym powodem).
+     */
+    public function cancel(string $id): void
+    {
+        $tournamentId = $this->parseId($id);
+
+        if ($tournamentId === null) {
+            $this->badRequest();
+            return;
+        }
+
+        if ($this->denyUnlessRole(UserRole::Organizer)) {
+            return;
+        }
+
+        $organizerId = $this->auth->userId() ?? throw new \LogicException('Role guard passed without a logged-in user.');
+
+        try {
+            $this->management->cancel($tournamentId, $organizerId, $this->postString('reason'));
+            $this->session->flash('flash.tournament_cancelled');
+        } catch (ValidationException $exception) {
+            $this->session->flash($exception->errors['reason']);
+        } catch (TournamentManagementException $exception) {
+            if ($exception->error === TournamentManagementError::NotFound) {
+                $this->notFound();
+                return;
+            }
+
+            if ($exception->error === TournamentManagementError::NotOwner) {
+                $this->forbidden();
+                return;
+            }
+
+            $this->session->flash('manage.error.' . $exception->error->value);
+        }
+
+        $this->redirect('/tournaments/' . $tournamentId);
+    }
+
+    /**
      * Wspólne sprawdzenie dla stron zarządzania turniejem. Zwraca null, gdy odpowiedź
      * (strona błędu albo przekierowanie z komunikatem) została już wysłana.
      */
@@ -408,6 +449,10 @@ final class TournamentController extends AppController
             'canEdit' => $userId !== null
                 && $this->auth->role() === UserRole::Organizer
                 && $this->management->canEdit($tournament, $userId),
+            'canCancel' => $userId !== null
+                && $this->auth->role() === UserRole::Organizer
+                && $this->management->canCancel($tournament, $userId),
+            'cancellationReasonMaxLength' => TournamentManagementService::CANCELLATION_REASON_MAX_LENGTH,
             'canEnterResult' => fn (GameMatch $match): bool => $this->results->canSubmit(
                 $match,
                 $tournament,

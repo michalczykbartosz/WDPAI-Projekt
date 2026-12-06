@@ -11,4 +11,6 @@ enum TournamentManagementError: string
     case NotOwner = 'not_owner';
     /** Drabinka jest już wylosowana (albo turniej się skończył) – ustawień nie można zmieniać. */
     case Locked = 'locked';
+    /** Turniej się zakończył albo już jest odwołany. */
+    case NotCancellable = 'not_cancellable';
 }

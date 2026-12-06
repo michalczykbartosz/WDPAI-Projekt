@@ -33,6 +33,7 @@ use App\Service\RegistrationCloser;
 use App\Service\RegistrationConfirmation;
 use App\Service\RegistrationService;
 use App\Service\RegistrationValidator;
+use App\Service\TournamentCancellationNotice;
 use App\Service\TournamentCreationService;
 use App\Service\TournamentManagementService;
 use App\Service\TournamentRegistrationService;
@@ -59,7 +60,11 @@ final class Container
                 new TournamentRegistrationService($this->tournamentRepository()),
                 new BracketService(new BracketGenerator(), $this->tournamentRepository()),
                 $this->matchResultService(),
-                new TournamentManagementService(new TournamentValidator(), $this->tournamentRepository()),
+                new TournamentManagementService(
+                    new TournamentValidator(),
+                    $this->tournamentRepository(),
+                    $this->cancellationNotice(),
+                ),
             ),
             MatchController::class => new MatchController($this->matchResultService()),
             PlayerController::class => new PlayerController(
@@ -101,6 +106,18 @@ final class Container
         $locale = (new LocalePreference($this->session()))->current();
 
         return new RegistrationConfirmation(
+            new SmtpMailer($config),
+            new Translator($locale, dirname(__DIR__) . '/lang'),
+            $config->appUrl,
+        );
+    }
+
+    private function cancellationNotice(): TournamentCancellationNotice
+    {
+        $config = MailerConfig::fromEnvironment();
+        $locale = (new LocalePreference($this->session()))->current();
+
+        return new TournamentCancellationNotice(
             new SmtpMailer($config),
             new Translator($locale, dirname(__DIR__) . '/lang'),
             $config->appUrl,

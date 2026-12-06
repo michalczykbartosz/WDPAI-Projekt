@@ -158,6 +158,52 @@
     display: none;
 }
 
+/* Odwołany turniej */
+.cancelled-banner {
+    margin-bottom: var(--space-lg);
+    padding: var(--space-md) var(--space-lg);
+    border: 1px solid var(--color-danger);
+    border-left-width: 4px;
+    border-radius: var(--radius-md);
+    background: var(--color-danger-subtle);
+}
+
+.cancelled-banner strong {
+    color: var(--color-danger);
+    font-family: var(--font-heading);
+    font-size: var(--text-lg);
+}
+
+.cancelled-banner p {
+    margin: var(--space-xs) 0 0;
+    color: var(--color-text-primary);
+}
+
+.cancel-tournament {
+    margin-top: var(--space-sm);
+    padding-top: var(--space-md);
+    border-top: 1px solid var(--color-border);
+}
+
+.cancel-tournament summary {
+    cursor: pointer;
+    font-size: var(--text-sm);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-danger);
+}
+
+.cancel-tournament label {
+    margin-top: var(--space-md);
+}
+
+.cancel-tournament .form-hint {
+    font-size: var(--text-xs);
+}
+
+.cancel-tournament button[type="submit"] {
+    margin-top: var(--space-sm);
+}
+
 /* Wypisanie się z turnieju */
 .withdraw-form .withdraw-form__button {
     margin-top: 0;

@@ -39,6 +39,16 @@ interface TournamentRepositoryInterface
      */
     public function update(int $tournamentId, NewTournament $tournament, \DateTimeImmutable $now): UpdateTournamentResult;
 
+    /** Odwołuje turniej, który się jeszcze nie zakończył. Zwraca false, gdy status już na to nie pozwala. */
+    public function cancel(int $tournamentId, ?string $reason): bool;
+
+    /**
+     * Adresy e-mail zapisanych graczy, np. do powiadomienia o odwołaniu turnieju.
+     *
+     * @return list<array{email: string, displayName: string}>
+     */
+    public function findParticipantContacts(int $tournamentId): array;
+
     public function inviteCodeExists(string $inviteCode): bool;
 
     public function isParticipant(int $tournamentId, int $userId): bool;
