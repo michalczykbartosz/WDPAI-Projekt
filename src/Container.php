@@ -8,6 +8,7 @@ use App\Controller\AppController;
 use App\Controller\AuthController;
 use App\Controller\DefaultController;
 use App\Controller\MatchController;
+use App\Controller\PasswordResetController;
 use App\Controller\PlayerController;
 use App\Controller\TournamentController;
 use App\Database\Database;
@@ -29,6 +30,8 @@ use App\Service\LoginService;
 use App\Service\MailerConfig;
 use App\Service\MatchResultService;
 use App\Service\MatchScoreValidator;
+use App\Service\PasswordResetMail;
+use App\Service\PasswordResetService;
 use App\Service\RegistrationCloser;
 use App\Service\RegistrationConfirmation;
 use App\Service\RegistrationService;
@@ -80,6 +83,9 @@ final class Container
                 new RegistrationService(new RegistrationValidator(), $this->userRepository(), $this->registrationConfirmation()),
                 new LoginService($this->userRepository()),
             ),
+            PasswordResetController::class => new PasswordResetController(
+                new PasswordResetService($this->userRepository(), new RegistrationValidator(), $this->passwordResetMail()),
+            ),
             default => new $controllerClass(),
         };
     }
@@ -106,6 +112,18 @@ final class Container
         $locale = (new LocalePreference($this->session()))->current();
 
         return new RegistrationConfirmation(
+            new SmtpMailer($config),
+            new Translator($locale, dirname(__DIR__) . '/lang'),
+            $config->appUrl,
+        );
+    }
+
+    private function passwordResetMail(): PasswordResetMail
+    {
+        $config = MailerConfig::fromEnvironment();
+        $locale = (new LocalePreference($this->session()))->current();
+
+        return new PasswordResetMail(
             new SmtpMailer($config),
             new Translator($locale, dirname(__DIR__) . '/lang'),
             $config->appUrl,

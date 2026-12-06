@@ -6,6 +6,7 @@ use App\Controller\AuthController;
 use App\Controller\DefaultController;
 use App\Controller\LanguageController;
 use App\Controller\MatchController;
+use App\Controller\PasswordResetController;
 use App\Controller\PlayerController;
 use App\Controller\TournamentController;
 use App\Container;
@@ -48,6 +49,12 @@ $routing->post('/register', AuthController::class, 'register');
 $routing->get('/login', AuthController::class, 'showLoginForm');
 $routing->post('/login', AuthController::class, 'login');
 $routing->post('/logout', AuthController::class, 'logout');
+
+// Reset zapomnianego hasła – link z jednorazowym tokenem (64 znaki hex) wysyłany e-mailem
+$routing->get('/password/forgot', PasswordResetController::class, 'showRequestForm');
+$routing->post('/password/forgot', PasswordResetController::class, 'sendResetLink');
+$routing->get('/password/reset/{token:[0-9a-f]{64}}', PasswordResetController::class, 'showResetForm');
+$routing->post('/password/reset/{token:[0-9a-f]{64}}', PasswordResetController::class, 'resetPassword');
 
 // Zmiana języka interfejsu (zapis w sesji)
 $routing->post('/language', LanguageController::class, 'change');

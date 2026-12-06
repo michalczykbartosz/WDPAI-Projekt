@@ -84,6 +84,35 @@
     margin-top: 0;
 }
 
+.auth-form__label-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-md);
+    margin-top: var(--space-md);
+}
+
+.auth-form__label-row label {
+    margin: 0 0 var(--space-xs);
+}
+
+.auth-form__forgot {
+    font-size: var(--text-sm);
+}
+
+.auth-notice {
+    padding: var(--space-md);
+    border-left: 3px solid var(--color-brand);
+    border-radius: var(--radius-sm);
+    background: var(--color-brand-subtle);
+    color: var(--color-text-primary);
+}
+
+.auth-notice--error {
+    border-left-color: var(--color-danger);
+    background: var(--color-danger-subtle);
+}
+
 .auth-form__switch {
     margin: var(--space-lg) 0 0;
     text-align: center;

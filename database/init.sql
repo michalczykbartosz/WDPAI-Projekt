@@ -32,6 +32,20 @@ CREATE TABLE player_profiles (
     CONSTRAINT player_profiles_avatar_relative CHECK (avatar_path IS NULL OR avatar_path LIKE '/uploads/%')
 );
 
+-- Reset hasła: jednorazowe tokeny wysyłane e-mailem (w bazie tylko skrót SHA-256 tokenu)
+CREATE TABLE password_reset_tokens (
+    id         BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    user_id    BIGINT      NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+    token_hash CHAR(64)    NOT NULL,
+    expires_at TIMESTAMPTZ NOT NULL,
+    used_at    TIMESTAMPTZ,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    CONSTRAINT password_reset_tokens_hash_unique UNIQUE (token_hash),
+    CONSTRAINT password_reset_tokens_hash_format CHECK (token_hash ~ '^[0-9a-f]{64}$')
+);
+
+CREATE INDEX password_reset_tokens_user_idx ON password_reset_tokens (user_id, created_at);
+
 CREATE TABLE tournaments (
     id                    BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     organizer_id          BIGINT            NOT NULL REFERENCES users (id) ON DELETE RESTRICT,

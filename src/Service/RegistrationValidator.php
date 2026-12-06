@@ -27,6 +27,19 @@ final class RegistrationValidator
         ]);
     }
 
+    /**
+     * Nowe hasło z powtórzeniem – te same zasady co przy rejestracji (np. przy resecie hasła).
+     *
+     * @return array<string, string>
+     */
+    public function validateNewPassword(string $password, string $passwordConfirmation): array
+    {
+        return array_filter([
+            'password' => $this->validatePassword($password),
+            'password_confirmation' => $password !== $passwordConfirmation ? 'validation.password.mismatch' : null,
+        ]);
+    }
+
     private function validateEmail(string $email): ?string
     {
         if ($email === '') {

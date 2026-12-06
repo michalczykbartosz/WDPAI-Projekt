@@ -70,4 +70,63 @@ final class PdoUserRepository extends PdoRepository implements UserRepositoryInt
             return $userId;
         });
     }
+
+    public function createPasswordResetToken(int $userId, string $tokenHash, DateTimeImmutable $expiresAt): void
+    {
+        $this->execute(
+            'INSERT INTO password_reset_tokens (user_id, token_hash, expires_at) VALUES (:user_id, :token_hash, :expires_at)',
+            ['user_id' => $userId, 'token_hash' => $tokenHash, 'expires_at' => $expiresAt->format(DATE_ATOM)],
+        );
+    }
+
+    public function countPasswordResetTokensSince(int $userId, DateTimeImmutable $since): int
+    {
+        $row = $this->fetchOne(
+            'SELECT count(*) AS tokens FROM password_reset_tokens WHERE user_id = :user_id AND created_at >= :since',
+            ['user_id' => $userId, 'since' => $since->format(DATE_ATOM)],
+        );
+
+        return (int) $row['tokens'];
+    }
+
+    public function isPasswordResetTokenValid(string $tokenHash, DateTimeImmutable $now): bool
+    {
+        $row = $this->fetchOne(<<<'SQL'
+            SELECT EXISTS (
+                SELECT 1 FROM password_reset_tokens
+                WHERE token_hash = :token_hash AND used_at IS NULL AND expires_at > :now
+            ) AS valid
+            SQL, ['token_hash' => $tokenHash, 'now' => $now->format(DATE_ATOM)]);
+
+        return (bool) $row['valid'];
+    }
+
+    public function resetPassword(string $tokenHash, string $passwordHash, DateTimeImmutable $now): bool
+    {
+        return $this->transaction(function () use ($tokenHash, $passwordHash, $now): bool {
+            // Blokada tokenu: dwa równoczesne formularze z tym samym linkiem nie zmienią hasła dwa razy
+            $token = $this->fetchOne(<<<'SQL'
+                SELECT user_id FROM password_reset_tokens
+                WHERE token_hash = :token_hash AND used_at IS NULL AND expires_at > :now
+                FOR UPDATE
+                SQL, ['token_hash' => $tokenHash, 'now' => $now->format(DATE_ATOM)]);
+
+            if ($token === null) {
+                return false;
+            }
+
+            $this->execute(
+                'UPDATE users SET password_hash = :password_hash WHERE id = :id',
+                ['password_hash' => $passwordHash, 'id' => (int) $token['user_id']],
+            );
+
+            // Po zmianie hasła starsze linki z tej samej skrzynki też przestają działać
+            $this->execute(
+                'UPDATE password_reset_tokens SET used_at = :now WHERE user_id = :user_id AND used_at IS NULL',
+                ['now' => $now->format(DATE_ATOM), 'user_id' => (int) $token['user_id']],
+            );
+
+            return true;
+        });
+    }
 }

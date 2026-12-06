@@ -18,7 +18,10 @@
             <input type="email" id="email" name="email" required autocomplete="email"
                    value="<?= htmlspecialchars($oldEmail) ?>"<?= $error !== null ? ' aria-invalid="true" aria-describedby="login-error"' : '' ?>>
 
-            <label for="password"><?= $t('login.password') ?></label>
+            <div class="auth-form__label-row">
+                <label for="password"><?= $t('login.password') ?></label>
+                <a href="/password/forgot" class="auth-form__forgot"><?= $t('login.forgot_password') ?></a>
+            </div>
             <input type="password" id="password" name="password" required autocomplete="current-password"<?= $error !== null ? ' aria-invalid="true" aria-describedby="login-error"' : '' ?>>
 
             <button type="submit" class="btn--block"><?= $t('login.submit') ?></button>
