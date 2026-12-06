@@ -5,6 +5,7 @@ declare(strict_types=1);
 return [
     // Layout
     'nav.menu' => 'Menu',
+    'common.new_tab' => '(otwiera się w nowej karcie)',
     'nav.home' => 'Strona główna',
     'nav.tournaments' => 'Turnieje',
     'nav.leaderboard' => 'Ranking',
@@ -138,6 +139,8 @@ return [
     'tournament.format' => 'Format',
     'tournament.date' => 'Data',
     'tournament.location' => 'Lokalizacja',
+    'tournament.show_on_map' => 'Pokaż na mapie',
+    'tournament.map' => 'Mapa',
     'tournament.status' => 'Status',
     'tournament.registered' => 'Zapisy',
     'tournament.legs' => 'Legi do wygrania',

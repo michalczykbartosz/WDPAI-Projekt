@@ -53,6 +53,12 @@
     gap: var(--space-sm);
 }
 
+.tournament-card__map {
+    margin-left: auto;
+    font-size: var(--text-xs);
+    font-weight: var(--font-weight-semibold);
+}
+
 .tournament-card__meta .icon {
     color: var(--color-text-muted);
 }

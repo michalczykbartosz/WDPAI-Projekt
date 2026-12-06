@@ -52,6 +52,15 @@ final readonly class Tournament
         };
     }
 
+    /**
+     * Link do wyszukania miejsca turnieju w Mapach Google. Nie wymaga klucza API –
+     * mapy szukają po tekście lokalizacji, np. "Wieliczka, Remiza OSP".
+     */
+    public function mapUrl(): string
+    {
+        return 'https://www.google.com/maps/search/?' . http_build_query(['api' => 1, 'query' => $this->location]);
+    }
+
     public function isOwnedBy(int $userId): bool
     {
         return $this->organizerId === $userId;

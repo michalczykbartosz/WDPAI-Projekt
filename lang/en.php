@@ -5,6 +5,7 @@ declare(strict_types=1);
 return [
     // Layout
     'nav.menu' => 'Menu',
+    'common.new_tab' => '(opens in a new tab)',
     'nav.home' => 'Home',
     'nav.tournaments' => 'Tournaments',
     'nav.leaderboard' => 'Leaderboard',
@@ -138,6 +139,8 @@ return [
     'tournament.format' => 'Format',
     'tournament.date' => 'Date',
     'tournament.location' => 'Location',
+    'tournament.show_on_map' => 'Show on map',
+    'tournament.map' => 'Map',
     'tournament.status' => 'Status',
     'tournament.registered' => 'Registrations',
     'tournament.legs' => 'Legs to win',

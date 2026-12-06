@@ -34,6 +34,16 @@
     gap: var(--space-sm);
 }
 
+.map-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-left: var(--space-xs);
+    font-size: var(--text-sm);
+    font-weight: var(--font-weight-semibold);
+    white-space: nowrap;
+}
+
 .kpi__value small {
     font-size: 0.55em;
     color: var(--color-text-muted);

@@ -32,6 +32,8 @@ $playersCount = array_sum(array_map(static fn ($tournament) => $tournament->regi
           data-label-results="<?= $t('filter.results') ?>"
           data-label-details="<?= $t('tournaments.details') ?>"
           data-label-registrations="<?= $t('tournaments.column.registrations') ?>"
+          data-label-map="<?= $t('tournament.map') ?>"
+          data-label-new-tab="<?= $t('common.new_tab') ?>"
           data-error-load="<?= $t('filter.load_error') ?>">
         <fieldset class="status-tabs">
             <legend class="sr-only"><?= $t('filter.status') ?></legend>

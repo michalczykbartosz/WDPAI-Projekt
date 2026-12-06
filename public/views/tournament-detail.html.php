@@ -21,6 +21,10 @@ $capacityPercent = $tournament->maxPlayers > 0
             <li>
                 <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
                 <span><?= htmlspecialchars($tournament->location) ?></span>
+                <a href="<?= htmlspecialchars($tournament->mapUrl()) ?>" class="map-link" target="_blank" rel="noopener noreferrer">
+                    <?= $t('tournament.show_on_map') ?><span class="sr-only"> <?= $t('common.new_tab') ?></span>
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>
+                </a>
             </li>
         </ul>
     </div>
@@ -69,7 +73,12 @@ $capacityPercent = $tournament->maxPlayers > 0
                 </div>
                 <div>
                     <dt><?= $t('tournament.location') ?></dt>
-                    <dd><?= htmlspecialchars($tournament->location) ?></dd>
+                    <dd>
+                        <?= htmlspecialchars($tournament->location) ?>
+                        <a href="<?= htmlspecialchars($tournament->mapUrl()) ?>" class="map-link" target="_blank" rel="noopener noreferrer">
+                            <?= $t('tournament.map') ?><span class="sr-only"> <?= $t('common.new_tab') ?></span>
+                        </a>
+                    </dd>
                 </div>
                 <div>
                     <dt><?= $t('tournament.status') ?></dt>

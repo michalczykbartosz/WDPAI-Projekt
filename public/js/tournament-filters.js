@@ -149,10 +149,9 @@ function createCard(tournament) {
     const time = createElement('time', '', tournament.date);
     time.dateTime = tournament.datetime;
     const meta = createElement('ul', 'tournament-card__meta');
-    meta.append(
-        createMetaItem(ICON_CALENDAR, time),
-        createMetaItem(ICON_PIN, createElement('span', '', tournament.location)),
-    );
+    const locationItem = createMetaItem(ICON_PIN, createElement('span', '', tournament.location));
+    locationItem.append(createMapLink(tournament.mapUrl));
+    meta.append(createMetaItem(ICON_CALENDAR, time), locationItem);
 
     const registered = Number(tournament.registeredPlayers);
     const max = Number(tournament.maxPlayers);
@@ -177,6 +176,17 @@ function createCard(tournament) {
     card.append(top, title, meta, capacity, details);
 
     return card;
+}
+
+/** Link do Map Google otwierany w nowej karcie (z informacją dla czytników ekranu). */
+function createMapLink(url) {
+    const link = createLink(url, form.dataset.labelMap);
+    link.className = 'tournament-card__map';
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.append(createElement('span', 'sr-only', ' ' + form.dataset.labelNewTab));
+
+    return link;
 }
 
 function createMetaItem(iconMarkup, content) {

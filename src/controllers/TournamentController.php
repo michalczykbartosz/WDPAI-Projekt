@@ -534,6 +534,7 @@ final class TournamentController extends AppController
             'date' => $tournament->startsAt->format('Y-m-d H:i'),
             'datetime' => $tournament->startsAt->format('Y-m-d\TH:i'),
             'location' => $tournament->location,
+            'mapUrl' => $tournament->mapUrl(),
             'registeredPlayers' => $tournament->registeredPlayers,
             'maxPlayers' => $tournament->maxPlayers,
             'status' => $tournament->status->value,
