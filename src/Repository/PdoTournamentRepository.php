@@ -145,6 +145,41 @@ final class PdoTournamentRepository extends PdoRepository implements TournamentR
         });
     }
 
+    public function awardWalkover(int $matchId, int $winnerSlot): SaveMatchResultOutcome
+    {
+        return $this->transaction(function () use ($matchId, $winnerSlot): SaveMatchResultOutcome {
+            $match = $this->fetchOne(
+                'SELECT tournament_id, round, position, player1_id, player2_id, status FROM matches WHERE id = :id FOR UPDATE',
+                ['id' => $matchId],
+            );
+
+            if (
+                $match === null
+                || $match['status'] !== MatchStatus::Pending->value
+                || $match['player1_id'] === null
+                || $match['player2_id'] === null
+            ) {
+                return SaveMatchResultOutcome::NotPlayable;
+            }
+
+            $winnerId = (int) ($winnerSlot === 1 ? $match['player1_id'] : $match['player2_id']);
+
+            // Bez legów i statystyk – mecz nie był rozegrany
+            $this->execute(<<<'SQL'
+                UPDATE matches
+                SET winner_id = :winner_id, status = 'finished', walkover = true, played_at = now()
+                WHERE id = :id
+                SQL, ['winner_id' => $winnerId, 'id' => $matchId]);
+
+            return $this->advanceWinner(
+                (int) $match['tournament_id'],
+                (int) $match['round'],
+                (int) $match['position'],
+                $winnerId,
+            );
+        });
+    }
+
     private function insertStats(int $matchId, int $userId, PlayerMatchStats $stats): void
     {
         $this->execute(<<<'SQL'
@@ -579,6 +614,7 @@ final class PdoTournamentRepository extends PdoRepository implements TournamentR
             MatchStatus::from($row['status']),
             $row['played_at'] !== null ? new DateTimeImmutable($row['played_at']) : null,
             (int) $row['legs_to_win'],
+            (bool) $row['walkover'],
         );
     }
 }

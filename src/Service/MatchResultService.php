@@ -71,6 +71,46 @@ final class MatchResultService
         };
     }
 
+    /** Walkower przyznaje tylko organizator turnieju – gracz nie może ogłosić nieobecności rywala. */
+    public function canAwardWalkover(GameMatch $match, Tournament $tournament, ?int $userId, ?UserRole $role): bool
+    {
+        return $userId !== null
+            && $role === UserRole::Organizer
+            && $tournament->isOwnedBy($userId)
+            && $this->isPlayable($match, $tournament);
+    }
+
+    /**
+     * Przyznaje walkower graczowi z pozycji $winnerSlot (1 albo 2), gdy rywal się nie stawił.
+     *
+     * @throws MatchResultException
+     */
+    public function awardWalkover(int $matchId, int $userId, UserRole $role, int $winnerSlot): WalkoverResult
+    {
+        $match = $this->tournaments->findMatch($matchId);
+        $tournament = $match !== null ? $this->tournaments->findById($match->tournamentId) : null;
+
+        if ($match === null || $tournament === null || $tournament->status === TournamentStatus::Draft) {
+            throw new MatchResultException(MatchResultError::NotFound);
+        }
+
+        if ($role !== UserRole::Organizer || !$tournament->isOwnedBy($userId)) {
+            throw new MatchResultException(MatchResultError::Forbidden);
+        }
+
+        if (!$this->isPlayable($match, $tournament) || !in_array($winnerSlot, [1, 2], true)) {
+            throw new MatchResultException(MatchResultError::NotPlayable);
+        }
+
+        $outcome = $this->tournaments->awardWalkover($matchId, $winnerSlot);
+
+        return match ($outcome) {
+            SaveMatchResultOutcome::Saved => new WalkoverResult($tournament->id, false),
+            SaveMatchResultOutcome::TournamentFinished => new WalkoverResult($tournament->id, true),
+            SaveMatchResultOutcome::NotPlayable => throw new MatchResultException(MatchResultError::NotPlayable),
+        };
+    }
+
     /**
      * Wynik wpisuje organizator tego turnieju albo jeden z dwóch graczy tego meczu.
      * Inny gracz (także z tego samego turnieju) dostaje 403.

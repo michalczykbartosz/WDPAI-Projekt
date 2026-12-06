@@ -97,7 +97,7 @@ final class PdoPlayerRepository extends PdoRepository implements PlayerRepositor
             ) side
             LEFT JOIN player_profiles opp ON opp.user_id = side.opponent_id
             LEFT JOIN match_statistics ms ON ms.match_id = m.id AND ms.user_id = me.id
-            WHERE m.status = 'finished'
+            WHERE m.status = 'finished' AND NOT m.walkover
             ORDER BY m.played_at DESC
             LIMIT :limit
             SQL, ['user_id' => $userId, 'limit' => $limit]);

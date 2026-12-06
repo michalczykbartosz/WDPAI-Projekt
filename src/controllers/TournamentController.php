@@ -516,6 +516,12 @@ final class TournamentController extends AppController
                 $this->auth->userId(),
                 $this->auth->role(),
             ),
+            'canAwardWalkover' => fn (GameMatch $match): bool => $this->results->canAwardWalkover(
+                $match,
+                $tournament,
+                $this->auth->userId(),
+                $this->auth->role(),
+            ),
             'rounds' => $this->groupByRound($this->tournaments->findMatches($tournament->id)),
         ]);
     }

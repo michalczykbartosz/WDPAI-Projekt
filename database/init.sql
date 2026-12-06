@@ -103,6 +103,8 @@ CREATE TABLE matches (
     winner_id     BIGINT       REFERENCES users (id) ON DELETE RESTRICT,
     status        match_status NOT NULL DEFAULT 'pending',
     legs_to_win   SMALLINT     NOT NULL DEFAULT 3,
+    -- Walkower: zwycięzca bez gry (przeciwnik się nie stawił), bez wyniku w legach
+    walkover      BOOLEAN      NOT NULL DEFAULT false,
     played_at     TIMESTAMPTZ,
     created_at    TIMESTAMPTZ  NOT NULL DEFAULT now(),
     updated_at    TIMESTAMPTZ  NOT NULL DEFAULT now(),
@@ -168,6 +170,7 @@ WITH player_matches AS (
     FROM matches m
     CROSS JOIN LATERAL (VALUES (m.player1_id), (m.player2_id)) AS p (user_id)
     WHERE m.status = 'finished'
+      AND NOT m.walkover
       AND m.player1_id IS NOT NULL
       AND m.player2_id IS NOT NULL
 ),

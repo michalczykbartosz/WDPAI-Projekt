@@ -86,4 +86,10 @@ interface TournamentRepositoryInterface
      * do następnej rundy (po finale turniej dostaje status finished).
      */
     public function saveMatchResult(int $matchId, MatchResult $result): SaveMatchResultOutcome;
+
+    /**
+     * Walkower: zwycięzcą zostaje gracz z pozycji $winnerSlot (1 albo 2) bez wyniku w legach,
+     * a dalej tak samo jak przy zwykłym wyniku – awans do następnej rundy albo koniec turnieju.
+     */
+    public function awardWalkover(int $matchId, int $winnerSlot): SaveMatchResultOutcome;
 }

@@ -23,6 +23,7 @@ final readonly class GameMatch
         public MatchStatus $status,
         public ?DateTimeImmutable $playedAt,
         public int $legsToWin = 3,
+        public bool $walkover = false,
     ) {
     }
 

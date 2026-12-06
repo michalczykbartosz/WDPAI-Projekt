@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Model\UserRole;
+use App\Service\MatchResultError;
 use App\Service\MatchResultException;
 use App\Service\MatchResultService;
 use App\Service\MatchScoreValidator;
@@ -71,5 +73,49 @@ final class MatchController extends AppController
             'message' => $this->translator->get($messageKey),
             'tournamentFinished' => $tournamentFinished,
         ], 201);
+    }
+
+    /**
+     * Organizator przyznaje walkower (zwykły formularz POST z polem winner = 1 albo 2).
+     */
+    public function walkover(string $id): void
+    {
+        $matchId = $this->parseId($id);
+        $winnerSlot = $this->postString('winner');
+
+        if ($matchId === null || !in_array($winnerSlot, ['1', '2'], true)) {
+            $this->badRequest();
+            return;
+        }
+
+        if ($this->denyUnlessRole(UserRole::Organizer)) {
+            return;
+        }
+
+        $userId = $this->auth->userId() ?? throw new \LogicException('Role guard passed without a logged-in user.');
+
+        try {
+            $result = $this->results->awardWalkover($matchId, $userId, UserRole::Organizer, (int) $winnerSlot);
+        } catch (MatchResultException $exception) {
+            if ($exception->error === MatchResultError::NotFound) {
+                $this->notFound();
+                return;
+            }
+
+            if ($exception->error === MatchResultError::Forbidden) {
+                $this->forbidden();
+                return;
+            }
+
+            // Mecz ma już wynik (np. drugie kliknięcie) – wracamy na stronę turnieju z komunikatem.
+            // Z nagłówka Referer bierzemy tylko ścieżkę, żeby nie przekierować na obcą stronę.
+            $this->session->flash('result.error.not_playable');
+            $backPath = (string) parse_url($_SERVER['HTTP_REFERER'] ?? '', PHP_URL_PATH);
+            $this->redirect(preg_match('~^/tournaments/\d+$~', $backPath) === 1 ? $backPath : '/tournaments');
+            return;
+        }
+
+        $this->session->flash($result->tournamentFinished ? 'result.saved_final' : 'flash.walkover_awarded');
+        $this->redirect('/tournaments/' . $result->tournamentId);
     }
 }

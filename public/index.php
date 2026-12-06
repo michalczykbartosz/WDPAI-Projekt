@@ -35,6 +35,7 @@ $routing->post('/tournaments/{id}/cancel', TournamentController::class, 'cancel'
 $routing->post('/tournaments/{id}/players', TournamentController::class, 'addPlayer');
 $routing->post('/tournaments/{id}/players/{userId}/remove', TournamentController::class, 'removePlayer');
 $routing->post('/matches/{id}/result', MatchController::class, 'submitResult');
+$routing->post('/matches/{id}/walkover', MatchController::class, 'walkover');
 $routing->get('/organizer/create', TournamentController::class, 'create');
 $routing->post('/organizer/create', TournamentController::class, 'store');
 
