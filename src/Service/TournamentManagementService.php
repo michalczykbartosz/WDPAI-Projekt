@@ -6,6 +6,8 @@ namespace App\Service;
 
 use App\Model\Tournament;
 use App\Model\TournamentStatus;
+use App\Repository\AddGuestResult;
+use App\Repository\RemoveParticipantResult;
 use App\Repository\TournamentRepositoryInterface;
 use App\Repository\UpdateTournamentResult;
 use DateTimeImmutable;
@@ -50,6 +52,52 @@ final class TournamentManagementService
         }
 
         return $tournament;
+    }
+
+    /**
+     * Dopisuje zawodnika po nazwie – gracza z kontem albo gościa bez konta (np. zapis na miejscu).
+     *
+     * @throws TournamentManagementException
+     * @throws ValidationException gdy nazwa jest niepoprawna, gracz już jest zapisany albo brak miejsc
+     */
+    public function addPlayer(int $tournamentId, int $organizerId, string $displayName): AddGuestResult
+    {
+        $this->findEditable($tournamentId, $organizerId);
+
+        $length = mb_strlen($displayName);
+
+        if ($displayName === '') {
+            throw new ValidationException(['player_name' => 'validation.required']);
+        }
+
+        if ($length < RegistrationValidator::DISPLAY_NAME_MIN_LENGTH || $length > RegistrationValidator::DISPLAY_NAME_MAX_LENGTH) {
+            throw new ValidationException(['player_name' => 'validation.display_name.length']);
+        }
+
+        $result = $this->tournaments->addPlayerByName($tournamentId, $displayName);
+
+        return match ($result) {
+            AddGuestResult::AddedGuest, AddGuestResult::AddedExistingPlayer => $result,
+            AddGuestResult::AlreadyRegistered => throw new ValidationException(['player_name' => 'manage.players.error.already_registered']),
+            AddGuestResult::Full => throw new ValidationException(['player_name' => 'manage.players.error.full']),
+            AddGuestResult::Locked => throw new TournamentManagementException(TournamentManagementError::Locked),
+        };
+    }
+
+    /**
+     * Organizator wypisuje zawodnika z turnieju (np. nieobecnego) przed losowaniem drabinki.
+     *
+     * @throws TournamentManagementException
+     */
+    public function removePlayer(int $tournamentId, int $organizerId, int $userId): void
+    {
+        $this->findEditable($tournamentId, $organizerId);
+
+        match ($this->tournaments->removeParticipant($tournamentId, $userId)) {
+            RemoveParticipantResult::Removed => null,
+            RemoveParticipantResult::NotRegistered => throw new TournamentManagementException(TournamentManagementError::NotFound),
+            RemoveParticipantResult::Locked => throw new TournamentManagementException(TournamentManagementError::Locked),
+        };
     }
 
     /**

@@ -10,12 +10,14 @@ use App\Model\Participant;
 use App\Model\Tournament;
 use App\Model\TournamentStatus;
 use App\Model\UserRole;
+use App\Repository\AddGuestResult;
 use App\Repository\TournamentRepositoryInterface;
 use App\Security\AccessDecision;
 use App\Service\BracketGenerationError;
 use App\Service\BracketGenerationException;
 use App\Service\BracketService;
 use App\Service\MatchResultService;
+use App\Service\RegistrationValidator;
 use App\Service\TournamentCreationService;
 use App\Service\TournamentManagementError;
 use App\Service\TournamentManagementException;
@@ -320,6 +322,59 @@ final class TournamentController extends AppController
     }
 
     /**
+     * Organizator dopisuje zawodnika po nazwie (gracza z kontem albo gościa bez konta).
+     */
+    public function addPlayer(string $id): void
+    {
+        $tournament = $this->findEditableOrFail($id);
+
+        if ($tournament === null) {
+            return;
+        }
+
+        try {
+            $result = $this->management->addPlayer($tournament->id, $tournament->organizerId, $this->postString('player_name'));
+            $this->session->flash($result === AddGuestResult::AddedGuest ? 'flash.guest_added' : 'flash.player_added');
+        } catch (ValidationException $exception) {
+            $this->session->flash($exception->errors['player_name']);
+        } catch (TournamentManagementException $exception) {
+            $this->session->flash('manage.error.' . $exception->error->value);
+        }
+
+        $this->redirect('/tournaments/' . $tournament->id . '#players');
+    }
+
+    /**
+     * Organizator wypisuje zawodnika przed losowaniem drabinki.
+     */
+    public function removePlayer(string $id, string $userId): void
+    {
+        $playerId = $this->parseId($userId);
+
+        if ($playerId === null) {
+            $this->badRequest();
+            return;
+        }
+
+        $tournament = $this->findEditableOrFail($id);
+
+        if ($tournament === null) {
+            return;
+        }
+
+        try {
+            $this->management->removePlayer($tournament->id, $tournament->organizerId, $playerId);
+            $this->session->flash('flash.player_removed');
+        } catch (TournamentManagementException $exception) {
+            $this->session->flash($exception->error === TournamentManagementError::NotFound
+                ? 'manage.players.error.not_registered'
+                : 'manage.error.' . $exception->error->value);
+        }
+
+        $this->redirect('/tournaments/' . $tournament->id . '#players');
+    }
+
+    /**
      * Organizator odwołuje swój turniej (formularz POST z opcjonalnym powodem).
      */
     public function cancel(string $id): void
@@ -453,6 +508,8 @@ final class TournamentController extends AppController
                 && $this->auth->role() === UserRole::Organizer
                 && $this->management->canCancel($tournament, $userId),
             'cancellationReasonMaxLength' => TournamentManagementService::CANCELLATION_REASON_MAX_LENGTH,
+            'playerNameMinLength' => RegistrationValidator::DISPLAY_NAME_MIN_LENGTH,
+            'playerNameMaxLength' => RegistrationValidator::DISPLAY_NAME_MAX_LENGTH,
             'canEnterResult' => fn (GameMatch $match): bool => $this->results->canSubmit(
                 $match,
                 $tournament,

@@ -7,12 +7,15 @@ CREATE TYPE match_status AS ENUM ('pending', 'finished');
 
 CREATE TABLE users (
     id            BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    email         VARCHAR(255) NOT NULL,
-    password_hash VARCHAR(255) NOT NULL,
+    email         VARCHAR(255),
+    password_hash VARCHAR(255),
     role          user_role    NOT NULL DEFAULT 'PLAYER',
+    -- Gość: zawodnik dopisany przez organizatora, bez konta (nie może się zalogować)
+    is_guest      BOOLEAN      NOT NULL DEFAULT false,
     created_at    TIMESTAMPTZ  NOT NULL DEFAULT now(),
     updated_at    TIMESTAMPTZ  NOT NULL DEFAULT now(),
-    CONSTRAINT users_email_format CHECK (email ~ '^[^@\s]+@[^@\s]+\.[^@\s]+$')
+    CONSTRAINT users_email_format CHECK (email ~ '^[^@\s]+@[^@\s]+\.[^@\s]+$'),
+    CONSTRAINT users_account_or_guest CHECK (is_guest OR (email IS NOT NULL AND password_hash IS NOT NULL))
 );
 
 CREATE UNIQUE INDEX users_email_unique ON users (lower(email));

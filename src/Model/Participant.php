@@ -11,6 +11,7 @@ final readonly class Participant
         public string $displayName,
         public ?int $seed,
         public ?float $threeDartAverage,
+        public bool $isGuest = false,
     ) {
     }
 }

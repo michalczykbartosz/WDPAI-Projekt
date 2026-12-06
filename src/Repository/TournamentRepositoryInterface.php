@@ -56,6 +56,12 @@ interface TournamentRepositoryInterface
     /** Dopisuje gracza do turnieju, pilnując limitu miejsc także przy równoczesnych zapisach. */
     public function addParticipant(int $tournamentId, int $userId): AddParticipantResult;
 
+    /**
+     * Organizator dopisuje zawodnika po nazwie: gracza z kontem o tej nazwie albo nowego
+     * gościa bez konta. Limit miejsc obowiązuje, termin zapisów – nie (zapisy na miejscu).
+     */
+    public function addPlayerByName(int $tournamentId, string $displayName): AddGuestResult;
+
     /** Usuwa gracza z turnieju, o ile drabinka nie została jeszcze wygenerowana. */
     public function removeParticipant(int $tournamentId, int $userId): RemoveParticipantResult;
 

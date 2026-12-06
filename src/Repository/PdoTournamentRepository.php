@@ -63,8 +63,9 @@ final class PdoTournamentRepository extends PdoRepository implements TournamentR
     public function findParticipants(int $tournamentId): array
     {
         $rows = $this->fetchAll(<<<'SQL'
-            SELECT tp.user_id, pp.display_name, tp.seed, lb.three_dart_average
+            SELECT tp.user_id, pp.display_name, tp.seed, lb.three_dart_average, u.is_guest
             FROM tournament_participants tp
+            JOIN users u ON u.id = tp.user_id
             JOIN player_profiles pp ON pp.user_id = tp.user_id
             LEFT JOIN v_leaderboard lb ON lb.user_id = tp.user_id
             WHERE tp.tournament_id = :tournament_id
@@ -289,7 +290,7 @@ final class PdoTournamentRepository extends PdoRepository implements TournamentR
             FROM tournament_participants tp
             JOIN users u ON u.id = tp.user_id
             JOIN player_profiles pp ON pp.user_id = tp.user_id
-            WHERE tp.tournament_id = :tournament_id
+            WHERE tp.tournament_id = :tournament_id AND u.email IS NOT NULL
             ORDER BY tp.registered_at
             SQL, ['tournament_id' => $tournamentId]);
 
@@ -352,6 +353,71 @@ final class PdoTournamentRepository extends PdoRepository implements TournamentR
 
             return AddParticipantResult::Added;
         });
+    }
+
+    public function addPlayerByName(int $tournamentId, string $displayName): AddGuestResult
+    {
+        return $this->transaction(function () use ($tournamentId, $displayName): AddGuestResult {
+            $tournament = $this->fetchOne(
+                'SELECT status, max_players FROM tournaments WHERE id = :id FOR UPDATE',
+                ['id' => $tournamentId],
+            );
+
+            if ($tournament === null || !TournamentStatus::from($tournament['status'])->awaitsBracket()) {
+                return AddGuestResult::Locked;
+            }
+
+            // Nazwa zawodnika jest unikalna (bez rozróżniania wielkości liter), więc istniejący
+            // gracz albo gość o tej nazwie to ta sama osoba – dopisujemy go zamiast tworzyć nowego
+            $existing = $this->fetchOne(<<<'SQL'
+                SELECT pp.user_id, u.is_guest,
+                       EXISTS (
+                           SELECT 1 FROM tournament_participants tp
+                           WHERE tp.tournament_id = :tournament_id AND tp.user_id = pp.user_id
+                       ) AS registered
+                FROM player_profiles pp
+                JOIN users u ON u.id = pp.user_id AND u.role = 'PLAYER'
+                WHERE lower(pp.display_name) = lower(:display_name)
+                SQL, ['tournament_id' => $tournamentId, 'display_name' => $displayName]);
+
+            if ($existing !== null && $existing['registered']) {
+                return AddGuestResult::AlreadyRegistered;
+            }
+
+            $registered = $this->fetchOne(
+                'SELECT count(*) AS registered FROM tournament_participants WHERE tournament_id = :tournament_id',
+                ['tournament_id' => $tournamentId],
+            );
+
+            if ((int) $registered['registered'] >= (int) $tournament['max_players']) {
+                return AddGuestResult::Full;
+            }
+
+            $userId = $existing !== null ? (int) $existing['user_id'] : $this->createGuest($displayName);
+
+            $this->execute(
+                'INSERT INTO tournament_participants (tournament_id, user_id) VALUES (:tournament_id, :user_id)',
+                ['tournament_id' => $tournamentId, 'user_id' => $userId],
+            );
+
+            // Gość dopisany wcześniej do innego turnieju to ten sam zawodnik – jego wyniki się sumują
+            return $existing !== null && !$existing['is_guest'] ? AddGuestResult::AddedExistingPlayer : AddGuestResult::AddedGuest;
+        });
+    }
+
+    /** Zawodnik bez konta: wiersz w users bez e-maila i hasła oraz profil z nazwą. */
+    private function createGuest(string $displayName): int
+    {
+        $user = $this->fetchOne(
+            "INSERT INTO users (email, password_hash, role, is_guest) VALUES (NULL, NULL, 'PLAYER', true) RETURNING id",
+        );
+
+        $this->execute(
+            'INSERT INTO player_profiles (user_id, display_name) VALUES (:user_id, :display_name)',
+            ['user_id' => (int) $user['id'], 'display_name' => $displayName],
+        );
+
+        return (int) $user['id'];
     }
 
     public function removeParticipant(int $tournamentId, int $userId): RemoveParticipantResult
@@ -491,6 +557,7 @@ final class PdoTournamentRepository extends PdoRepository implements TournamentR
             $row['display_name'],
             self::nullableInt($row['seed']),
             $row['three_dart_average'] !== null ? (float) $row['three_dart_average'] : null,
+            (bool) $row['is_guest'],
         );
     }
 

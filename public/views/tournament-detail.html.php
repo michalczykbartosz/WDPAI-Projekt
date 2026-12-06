@@ -95,22 +95,55 @@ $capacityPercent = $tournament->maxPlayers > 0
             </dl>
         </section>
 
-        <section class="card">
+        <section class="card" id="players">
             <h2 class="card__heading"><?= $t('tournament.players') ?></h2>
+
+            <?php if ($canEdit): ?>
+                <!-- Organizator dopisuje zawodników na miejscu – także osoby bez konta -->
+                <form action="/tournaments/<?= $tournament->id ?>/players" method="post" class="add-player-form">
+                    <?php require __DIR__ . '/partials/csrf-field.html.php'; ?>
+                    <label for="player_name"><?= $t('manage.players.add_label') ?></label>
+                    <div class="add-player-form__row">
+                        <input type="text" id="player_name" name="player_name" required autocomplete="off"
+                               minlength="<?= $playerNameMinLength ?>" maxlength="<?= $playerNameMaxLength ?>"
+                               placeholder="<?= $t('manage.players.add_placeholder') ?>" aria-describedby="player_name-hint">
+                        <button type="submit" class="btn btn--primary"><?= $t('manage.players.add') ?></button>
+                    </div>
+                    <p class="text-muted form-hint" id="player_name-hint"><?= $t('manage.players.add_hint') ?></p>
+                </form>
+            <?php endif; ?>
+
             <table id="players-table" class="players-table"<?= empty($players) ? ' hidden' : '' ?>>
                 <thead>
                     <tr>
                         <th scope="col"><?= $t('stats.rank') ?></th>
                         <th scope="col"><?= $t('stats.player') ?></th>
                         <th scope="col"><?= $t('stats.avg3') ?></th>
+                        <?php if ($canEdit): ?>
+                            <th scope="col"><span class="sr-only"><?= $t('tournaments.column.action') ?></span></th>
+                        <?php endif; ?>
                     </tr>
                 </thead>
                 <tbody>
                     <?php foreach ($players as $p): ?>
                         <tr>
                             <td class="rank-cell"><?= $p->seed ?? '–' ?></td>
-                            <td><?= htmlspecialchars($p->displayName) ?></td>
+                            <td>
+                                <a href="/players/<?= $p->userId ?>"><?= htmlspecialchars($p->displayName) ?></a>
+                                <?php if ($p->isGuest): ?>
+                                    <span class="tag tag--guest"><?= $t('tournament.guest') ?></span>
+                                <?php endif; ?>
+                            </td>
                             <td><?= $p->threeDartAverage !== null ? number_format($p->threeDartAverage, 1) : '–' ?></td>
+                            <?php if ($canEdit): ?>
+                                <td class="players-table__action">
+                                    <form action="/tournaments/<?= $tournament->id ?>/players/<?= $p->userId ?>/remove" method="post">
+                                        <?php require __DIR__ . '/partials/csrf-field.html.php'; ?>
+                                        <button type="submit" class="remove-player-button"
+                                                aria-label="<?= $t('manage.players.remove_label', ['name' => $p->displayName]) ?>"><?= $t('manage.players.remove') ?></button>
+                                    </form>
+                                </td>
+                            <?php endif; ?>
                         </tr>
                     <?php endforeach; ?>
                 </tbody>
