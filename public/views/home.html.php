@@ -57,15 +57,14 @@
     <?php if (!empty($topPlayers)): ?>
         <ol class="top-players">
             <?php foreach ($topPlayers as $player): ?>
-                <?php
-                $initials = '';
-                foreach (array_slice(preg_split('/\s+/', trim($player->displayName)) ?: [], 0, 2) as $part) {
-                    $initials .= mb_strtoupper(mb_substr($part, 0, 1));
-                }
-                ?>
                 <li class="top-players__item top-players__item--<?= $player->rank ?>">
                     <span class="top-players__rank"><?= $player->rank ?></span>
-                    <span class="user-avatar user-avatar--plain" aria-hidden="true"><?= htmlspecialchars($initials) ?></span>
+                    <?php
+                    $avatarName = $player->displayName;
+                    $avatarPath = $player->avatarPath;
+                    $avatarSize = 'md';
+                    require __DIR__ . '/partials/player-avatar.html.php';
+                    ?>
                     <a href="/players/<?= $player->userId ?>" class="top-players__name"><?= htmlspecialchars($player->displayName) ?></a>
                     <span class="top-players__stat">
                         <span class="top-players__value"><?= $player->threeDartAverage !== null ? number_format($player->threeDartAverage, 1) : '–' ?></span>

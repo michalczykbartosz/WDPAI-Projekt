@@ -19,6 +19,7 @@ use App\Service\BracketGenerationError;
 use App\Service\BracketGenerationException;
 use App\Service\BracketService;
 use App\Service\MatchResultService;
+use App\Service\MatchScoreValidator;
 use App\Service\RegistrationValidator;
 use App\Service\TournamentCreationService;
 use App\Service\TournamentManagementError;
@@ -114,7 +115,7 @@ final class TournamentController extends AppController
             return;
         }
 
-        $userId = $this->auth->userId() ?? throw new \LogicException('Role guard passed without a logged-in user.');
+        $userId = $this->currentUserId();
         $isOrganizer = $this->auth->role() === UserRole::Organizer;
         $tournaments = $isOrganizer
             ? $this->tournaments->findByOrganizer($userId)
@@ -171,7 +172,7 @@ final class TournamentController extends AppController
             $input[$field] = $this->postString($field);
         }
 
-        $organizerId = $this->auth->userId() ?? throw new \LogicException('Role guard passed without a logged-in user.');
+        $organizerId = $this->currentUserId();
 
         try {
             $tournamentId = $this->creation->create($organizerId, $input);
@@ -209,7 +210,7 @@ final class TournamentController extends AppController
             return;
         }
 
-        $userId = $this->auth->userId() ?? throw new \LogicException('Role guard passed without a logged-in user.');
+        $userId = $this->currentUserId();
 
         try {
             $tournament = $this->registrations->register($tournamentId, $userId);
@@ -244,7 +245,7 @@ final class TournamentController extends AppController
             return;
         }
 
-        $userId = $this->auth->userId() ?? throw new \LogicException('Role guard passed without a logged-in user.');
+        $userId = $this->currentUserId();
 
         try {
             $this->registrations->withdraw($tournamentId, $userId);
@@ -278,7 +279,7 @@ final class TournamentController extends AppController
             return;
         }
 
-        $organizerId = $this->auth->userId() ?? throw new \LogicException('Role guard passed without a logged-in user.');
+        $organizerId = $this->currentUserId();
 
         try {
             $this->brackets->generate($tournamentId, $organizerId);
@@ -423,7 +424,7 @@ final class TournamentController extends AppController
             return;
         }
 
-        $organizerId = $this->auth->userId() ?? throw new \LogicException('Role guard passed without a logged-in user.');
+        $organizerId = $this->currentUserId();
 
         try {
             $this->management->cancel($tournamentId, $organizerId, $this->postString('reason'));
@@ -464,7 +465,7 @@ final class TournamentController extends AppController
             return null;
         }
 
-        $organizerId = $this->auth->userId() ?? throw new \LogicException('Role guard passed without a logged-in user.');
+        $organizerId = $this->currentUserId();
 
         try {
             return $this->management->findEditable($tournamentId, $organizerId);
@@ -542,6 +543,7 @@ final class TournamentController extends AppController
                 && $this->auth->role() === UserRole::Organizer
                 && $this->management->canCancel($tournament, $userId),
             'cancellationReasonMaxLength' => TournamentManagementService::CANCELLATION_REASON_MAX_LENGTH,
+            'max180s' => MatchScoreValidator::MAX_180S,
             'playerNameMinLength' => RegistrationValidator::DISPLAY_NAME_MIN_LENGTH,
             'playerNameMaxLength' => RegistrationValidator::DISPLAY_NAME_MAX_LENGTH,
             'canEnterResult' => fn (GameMatch $match): bool => $this->results->canSubmit(

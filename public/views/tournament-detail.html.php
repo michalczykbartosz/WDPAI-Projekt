@@ -288,7 +288,7 @@ $capacityPercent = $tournament->maxPlayers > 0
                            autocomplete="off" placeholder="<?= $t('result.avg_placeholder') ?>">
 
                     <label for="max180_<?= $player ?>"><?= $t('result.180s') ?></label>
-                    <input type="number" id="max180_<?= $player ?>" name="max180_<?= $player ?>" min="0" max="99" value="0">
+                    <input type="number" id="max180_<?= $player ?>" name="max180_<?= $player ?>" min="0" max="<?= $max180s ?>" value="0">
 
                     <label for="checkout<?= $player ?>"><?= $t('result.checkout') ?></label>
                     <input type="number" id="checkout<?= $player ?>" name="checkout<?= $player ?>"

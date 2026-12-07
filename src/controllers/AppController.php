@@ -79,6 +79,14 @@ abstract class AppController
         return true;
     }
 
+    /**
+     * Id zalogowanego użytkownika – wywoływane po denyUnlessRole(), który już sprawdził logowanie.
+     */
+    protected function currentUserId(): int
+    {
+        return $this->auth->userId() ?? throw new \LogicException('Role guard passed without a logged-in user.');
+    }
+
     /** @param array<string, mixed> $data */
     protected function json(array $data, int $statusCode = 200): void
     {

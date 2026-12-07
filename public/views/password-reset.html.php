@@ -1,15 +1,5 @@
 <?php
-$fieldError = static function (string $field) use ($errors, $t): string {
-    if (!isset($errors[$field])) {
-        return '';
-    }
-
-    return '<p class="form-error" id="' . $field . '-error">' . $t($errors[$field]) . '</p>';
-};
-
-$invalidAttributes = static fn (string $field): string => isset($errors[$field])
-    ? ' aria-invalid="true" aria-describedby="' . $field . '-error"'
-    : '';
+require __DIR__ . '/partials/form-errors.html.php';
 ?>
 <link rel="stylesheet" href="<?= $asset('/css/pages/forms.css') ?>">
 

@@ -45,9 +45,4 @@ final readonly class GameMatch
     {
         return $this->player1Id === $userId || $this->player2Id === $userId;
     }
-
-    public function nextRoundPosition(): int
-    {
-        return intdiv($this->position + 1, 2);
-    }
 }

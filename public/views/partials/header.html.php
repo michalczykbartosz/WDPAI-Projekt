@@ -23,17 +23,15 @@
                     data-label-to-dark="<?= $t('theme.to_dark') ?>"
                     aria-label="<?= $t('theme.to_light') ?>">🌙</button>
             <?php if ($currentUserName !== null && $currentUserRole !== null): ?>
-                <?php
-                // Inicjały do okrągłego awatara w nawigacji, np. "Jan Kowalski" -> "JK"
-                $nameParts = preg_split('/\s+/', trim($currentUserName)) ?: [];
-                $initials = '';
-                foreach (array_slice($nameParts, 0, 2) as $part) {
-                    $initials .= mb_strtoupper(mb_substr($part, 0, 1));
-                }
-                ?>
                 <span class="navbar__divider" aria-hidden="true"></span>
                 <span class="navbar__user">
-                    <span class="user-avatar" aria-hidden="true"><?= htmlspecialchars($initials) ?></span>
+                    <?php
+                    $avatarName = $currentUserName;
+                    $avatarPath = null;
+                    $avatarSize = 'sm';
+                    $avatarClass = 'user-avatar';
+                    require __DIR__ . '/player-avatar.html.php';
+                    ?>
                     <span class="navbar__user-name"><?= htmlspecialchars($currentUserName) ?></span>
                     <span class="navbar__role"><?= $t('role.' . strtolower($currentUserRole->value)) ?></span>
                 </span>

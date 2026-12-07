@@ -73,7 +73,7 @@ final class PlayerController extends AppController
             return;
         }
 
-        $userId = $this->auth->userId() ?? throw new \LogicException('Role guard passed without a logged-in user.');
+        $userId = $this->currentUserId();
 
         if ($userId !== $playerId) {
             $this->session->flash('avatar.error.not_owner');

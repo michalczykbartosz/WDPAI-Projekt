@@ -10,14 +10,19 @@
 }
 
 .hero h1 {
-    font-size: clamp(2.5rem, 5vw, 4rem);
+    margin-bottom: var(--space-md);
+    font-size: clamp(2rem, 5vw, 4rem);
     font-weight: 800;
     letter-spacing: -0.03em;
 }
 
+.hero h1 .accent {
+    color: var(--color-brand);
+}
+
 .hero p {
-    margin-inline: 0;
     max-width: 540px;
+    font-size: var(--text-lg);
 }
 
 .hero__actions {
@@ -107,10 +112,6 @@
     color: var(--color-text-secondary);
 }
 
-.user-avatar--plain::after {
-    display: none;
-}
-
 @media (max-width: 900px) {
     .hero {
         grid-template-columns: 1fr;
@@ -120,6 +121,10 @@
 
     .hero p {
         margin-inline: auto;
+    }
+
+    .hero h1 {
+        font-size: var(--text-3xl);
     }
 
     .hero__actions {

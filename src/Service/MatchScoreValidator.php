@@ -88,7 +88,7 @@ final class MatchScoreValidator
             return 0;
         }
 
-        if (!ctype_digit($value) || strlen($value) > 2) {
+        if (!ctype_digit($value) || (int) $value > self::MAX_180S) {
             return null;
         }
 

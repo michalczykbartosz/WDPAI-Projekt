@@ -92,7 +92,7 @@ final class MatchController extends AppController
             return;
         }
 
-        $userId = $this->auth->userId() ?? throw new \LogicException('Role guard passed without a logged-in user.');
+        $userId = $this->currentUserId();
 
         try {
             $result = $this->results->awardWalkover($matchId, $userId, UserRole::Organizer, (int) $winnerSlot);
