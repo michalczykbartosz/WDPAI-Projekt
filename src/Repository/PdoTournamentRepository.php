@@ -54,6 +54,31 @@ final class PdoTournamentRepository extends PdoRepository implements TournamentR
         return array_map($this->mapTournament(...), $this->fetchAll($sql, $parameters));
     }
 
+    public function findByParticipant(int $userId): array
+    {
+        $rows = $this->fetchAll(self::SELECT_TOURNAMENT . <<<'SQL'
+             WHERE t.status <> 'draft'
+               AND EXISTS (
+                   SELECT 1 FROM tournament_participants mine
+                   WHERE mine.tournament_id = t.id AND mine.user_id = :user_id
+               )
+            GROUP BY t.id
+            ORDER BY t.starts_at
+            SQL, ['user_id' => $userId]);
+
+        return array_map($this->mapTournament(...), $rows);
+    }
+
+    public function findByOrganizer(int $organizerId): array
+    {
+        $rows = $this->fetchAll(
+            self::SELECT_TOURNAMENT . " WHERE t.organizer_id = :organizer_id AND t.status <> 'draft' GROUP BY t.id ORDER BY t.starts_at",
+            ['organizer_id' => $organizerId],
+        );
+
+        return array_map($this->mapTournament(...), $rows);
+    }
+
     public function findById(int $id): ?Tournament
     {
         return $this->findOneBy('t.id = :value', $id);

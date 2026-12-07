@@ -104,6 +104,35 @@ final class TournamentController extends AppController
         ]);
     }
 
+    /**
+     * Moje turnieje: gracz widzi turnieje, na które jest zapisany, a organizator – swoje.
+     * Podział na nadchodzące (w tym trwające) i zakończone albo odwołane.
+     */
+    public function mine(): void
+    {
+        if ($this->denyUnlessRole(UserRole::Player, UserRole::Organizer)) {
+            return;
+        }
+
+        $userId = $this->auth->userId() ?? throw new \LogicException('Role guard passed without a logged-in user.');
+        $isOrganizer = $this->auth->role() === UserRole::Organizer;
+        $tournaments = $isOrganizer
+            ? $this->tournaments->findByOrganizer($userId)
+            : $this->tournaments->findByParticipant($userId);
+
+        $isPast = static fn (Tournament $tournament): bool => $tournament->status === TournamentStatus::Finished
+            || $tournament->status === TournamentStatus::Cancelled;
+
+        $this->render('my-tournaments', [
+            'pageTitle' => $this->translator->get('title.my_tournaments'),
+            'activePage' => 'my_tournaments',
+            'isOrganizer' => $isOrganizer,
+            'upcoming' => array_values(array_filter($tournaments, static fn (Tournament $tournament): bool => !$isPast($tournament))),
+            // Zakończone od najnowszego
+            'past' => array_reverse(array_values(array_filter($tournaments, $isPast))),
+        ]);
+    }
+
     public function show(string $id): void
     {
         $tournamentId = $this->parseId($id);

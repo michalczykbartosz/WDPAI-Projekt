@@ -196,9 +196,11 @@ abstract class AppController
 
         return match ($userId !== null ? $this->auth->role() : null) {
             UserRole::Organizer => $links + [
-                'organizer' => ['url' => '/organizer/create', 'label' => 'nav.organizer'],
+                'my_tournaments' => ['url' => '/my-tournaments', 'label' => 'nav.my_tournaments'],
+                'organizer' => ['url' => '/organizer/create', 'label' => 'nav.new_tournament'],
             ],
             UserRole::Player => $links + [
+                'my_tournaments' => ['url' => '/my-tournaments', 'label' => 'nav.my_tournaments'],
                 'profile' => ['url' => '/players/' . $userId, 'label' => 'nav.my_profile'],
             ],
             null => $links + [

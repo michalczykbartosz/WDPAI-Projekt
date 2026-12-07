@@ -20,6 +20,20 @@ interface TournamentRepositoryInterface
      */
     public function findPublished(?TournamentStatus $status = null, ?int $startingScore = null, ?string $search = null): array;
 
+    /**
+     * Turnieje, na które zapisany jest gracz, od najwcześniejszego.
+     *
+     * @return list<Tournament>
+     */
+    public function findByParticipant(int $userId): array;
+
+    /**
+     * Opublikowane turnieje organizatora, od najwcześniejszego.
+     *
+     * @return list<Tournament>
+     */
+    public function findByOrganizer(int $organizerId): array;
+
     public function findById(int $id): ?Tournament;
 
     public function findByInviteCode(string $inviteCode): ?Tournament;
