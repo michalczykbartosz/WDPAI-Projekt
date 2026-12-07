@@ -2,12 +2,18 @@
 
 Platforma do organizacji lokalnych turniejów darta – od zapisów, przez losowanie drabinki i wpisywanie wyników, po ranking i statystyki zawodników. Projekt zaliczeniowy z przedmiotu **WDPAI**.
 
-Aplikacja jest pomyślana dla małych, lokalnych rozgrywek (kluby, puby, remizy): organizator zakłada turniej w kilka minut, gracze zapisują się online, a osoby bez konta można dopisać na miejscu.
+**Wersja online:** <!-- TODO: link do wdrożonej aplikacji -->
+
+![Strona główna](docs/screenshots/01-strona-glowna.png)
 
 ## Spis treści
 
+- [Problem](#problem)
 - [Funkcje](#funkcje)
+- [Przepływ aplikacji](#przepływ-aplikacji)
+- [Zrzuty ekranu](#zrzuty-ekranu)
 - [Technologie](#technologie)
+- [Wymagania](#wymagania)
 - [Uruchomienie lokalne](#uruchomienie-lokalne)
 - [Konta demo](#konta-demo)
 - [Architektura](#architektura)
@@ -15,6 +21,12 @@ Aplikacja jest pomyślana dla małych, lokalnych rozgrywek (kluby, puby, remizy)
 - [Testy](#testy)
 - [Dostępność (WCAG)](#dostępność-wcag)
 - [Wdrożenie](#wdrożenie)
+
+## Problem
+
+Lokalne turnieje darta – w klubach, pubach czy remizach – najczęściej organizuje się „na kartce”: zapisy przez telefon albo komunikator, drabinka rozrysowana ręcznie, wyniki zapisywane w zeszycie. Gracze nie wiedzą, gdzie i kiedy odbywa się najbliższy turniej ani czy są jeszcze wolne miejsca, a organizator traci czas na liczenie zapisów, losowanie par i przepisywanie wyników. Statystyki zawodników (średnie, 180-tki, checkouty) w ogóle nie są zbierane.
+
+DartArena zbiera to w jednym miejscu: organizator zakłada turniej w kilka minut, gracze widzą listę turniejów w okolicy i zapisują się online, osoby bez konta można dopisać na miejscu, drabinka losuje się jednym kliknięciem, a każdy wpisany wynik od razu aktualizuje drabinkę, ranking i profile zawodników.
 
 ## Funkcje
 
@@ -41,6 +53,56 @@ Aplikacja jest pomyślana dla małych, lokalnych rozgrywek (kluby, puby, remizy)
 - dwa języki (PL / EN) i dwa motywy (ciemny / jasny), układ responsywny (RWD),
 - walidacja formularzy po stronie przeglądarki i serwera, ochrona CSRF, role i uprawnienia.
 
+## Przepływ aplikacji
+
+1. **Organizator tworzy turniej** – nazwa, opis, miejsce, termin zapisów, limit miejsc, format (301/501), system rozgrywek i liczba legów na etap. Turniej od razu pojawia się na liście z otwartymi zapisami.
+2. **Gracze się zapisują** – po zalogowaniu jednym kliknięciem na stronie turnieju. Organizator może dopisać zawodnika po nazwie, także gościa bez konta, a gracz może się wypisać.
+3. **Zapisy się zamykają** – automatycznie po terminie (zadanie cron) albo w chwili losowania drabinki.
+4. **Organizator losuje drabinkę** – pary są losowane, brakujące miejsca do potęgi dwójki to wolne losy. Turniej przechodzi w stan „W trakcie”.
+5. **Wyniki meczów** – wpisuje je organizator albo gracz biorący udział w meczu (legi, średnia, 180-tki, checkout). Zwycięzca przechodzi dalej, a w systemie do dwóch porażek przegrany trafia do drabinki przegranych. Za nieobecnego organizator przyznaje walkower.
+6. **Koniec turnieju** – po finale (albo wielkim finale) turniej jest zakończony, a ranking i profile zawodników uwzględniają nowe wyniki.
+
+Na każdym etapie przed losowaniem organizator może edytować ustawienia albo odwołać turniej – zapisani gracze dostają wtedy e-mail.
+
+```mermaid
+stateDiagram-v2
+    [*] --> open: organizator tworzy turniej
+    open --> closed: termin zapisów minął (cron)
+    open --> ongoing: losowanie drabinki
+    closed --> ongoing: losowanie drabinki
+    closed --> open: przesunięcie terminu zapisów
+    ongoing --> finished: wynik finału
+    open --> cancelled: odwołanie
+    closed --> cancelled: odwołanie
+    ongoing --> cancelled: odwołanie
+    finished --> [*]
+    cancelled --> [*]
+```
+
+## Zrzuty ekranu
+
+Zrzuty z działającej aplikacji na danych demo.
+
+| Lista turniejów z filtrami | Ranking z podium |
+|---|---|
+| ![Lista turniejów](docs/screenshots/02-lista-turniejow.png) | ![Ranking](docs/screenshots/05-ranking.png) |
+
+| Wpisywanie wyniku meczu | Profil zawodnika |
+|---|---|
+| ![Wpisywanie wyniku](docs/screenshots/04-wpisywanie-wyniku.png) | ![Profil zawodnika](docs/screenshots/06-profil-zawodnika.png) |
+
+| Moje turnieje | Tworzenie turnieju |
+|---|---|
+| ![Moje turnieje](docs/screenshots/07-moje-turnieje.png) | ![Tworzenie turnieju](docs/screenshots/08-tworzenie-turnieju.png) |
+
+**Drabinka w systemie do dwóch porażek** (drabinka wygranych, przegranych i wielki finał):
+
+![Drabinka double elimination](docs/screenshots/03-drabinka-double-elimination.png)
+
+| Strona turnieju – widok organizatora | Widok na telefonie (motyw jasny) |
+|---|---|
+| ![Panel organizatora](docs/screenshots/09-panel-organizatora.png) | ![Telefon](docs/screenshots/10-mobile-lista-turniejow.png) |
+
 ## Technologie
 
 | Warstwa | Technologia |
@@ -52,9 +114,16 @@ Aplikacja jest pomyślana dla małych, lokalnych rozgrywek (kluby, puby, remizy)
 | Testy | PHPUnit 11 |
 | Środowisko | Docker Compose: nginx, php-fpm, PostgreSQL, cron, Mailpit, pgAdmin |
 
-## Uruchomienie lokalne
+## Wymagania
 
-Wymagany jest Docker z Docker Compose.
+- Docker z Docker Compose v2 (np. Docker Desktop na Windows / macOS),
+- wolne porty: `8080` (aplikacja), `5433` (PostgreSQL), `8025` (Mailpit), `5050` (pgAdmin) – można je zmienić w `.env`,
+- dostęp do internetu przy pierwszym uruchomieniu (pobranie obrazów Dockera i zależności Composera),
+- aktualna przeglądarka (Chrome, Firefox, Edge, Safari).
+
+PHP, Composer i PostgreSQL nie muszą być zainstalowane na komputerze – wszystko działa w kontenerach.
+
+## Uruchomienie lokalne
 
 ```bash
 git clone <adres-repozytorium> dartarena
@@ -120,7 +189,89 @@ Każde żądanie POST jest chronione tokenem CSRF, a dostęp do akcji sprawdza `
 
 Najważniejsze tabele: `users`, `player_profiles`, `tournaments`, `tournament_participants`, `matches`, `match_statistics`, `password_reset_tokens`. Ranking liczy widok `v_leaderboard`. Spójność danych pilnują ograniczenia `CHECK`, klucze obce i unikalne indeksy, a zapisy wymagające kilku zapytań (zapis na turniej, losowanie drabinki, wynik meczu) działają w transakcjach z blokadą wiersza turnieju lub meczu.
 
-<!-- TODO: diagram ERD -->
+```mermaid
+erDiagram
+    users ||--o| player_profiles : "ma profil"
+    users ||--o{ password_reset_tokens : "resetuje hasło"
+    users ||--o{ tournaments : "organizuje"
+    users ||--o{ tournament_participants : "zapisuje się"
+    tournaments ||--o{ tournament_participants : "ma zawodników"
+    tournaments ||--o{ matches : "ma mecze"
+    users |o--o{ matches : "gra (player1 / player2 / winner)"
+    matches ||--o{ match_statistics : "ma statystyki"
+    users ||--o{ match_statistics : "ma statystyki"
+
+    users {
+        bigint id PK
+        varchar email "NULL dla gościa"
+        varchar password_hash "NULL dla gościa"
+        user_role role "PLAYER | ORGANIZER"
+        boolean is_guest
+        timestamptz created_at
+    }
+    player_profiles {
+        bigint user_id PK, FK
+        varchar display_name UK
+        varchar club
+        varchar avatar_path
+    }
+    password_reset_tokens {
+        bigint id PK
+        bigint user_id FK
+        char token_hash UK "SHA-256 tokenu"
+        timestamptz expires_at
+        timestamptz used_at
+    }
+    tournaments {
+        bigint id PK
+        bigint organizer_id FK
+        varchar name
+        text description
+        varchar location
+        timestamptz starts_at
+        timestamptz registration_deadline
+        smallint max_players
+        smallint starting_score "301 | 501"
+        finish_rule finish_rule
+        smallint legs_to_win
+        smallint semifinal_legs_to_win
+        smallint final_legs_to_win
+        bracket_format bracket_format
+        char invite_code UK
+        tournament_status status
+        varchar cancellation_reason
+    }
+    tournament_participants {
+        bigint tournament_id PK, FK
+        bigint user_id PK, FK
+        smallint seed
+        timestamptz registered_at
+    }
+    matches {
+        bigint id PK
+        bigint tournament_id FK
+        match_bracket bracket "winners | losers | grand_final"
+        smallint round
+        smallint position
+        bigint player1_id FK
+        bigint player2_id FK
+        smallint player1_legs
+        smallint player2_legs
+        bigint winner_id FK
+        match_status status
+        smallint legs_to_win
+        boolean walkover
+        smallint bye_slot
+        timestamptz played_at
+    }
+    match_statistics {
+        bigint match_id PK, FK
+        bigint user_id PK, FK
+        numeric three_dart_average
+        smallint count_180s
+        smallint highest_checkout
+    }
+```
 
 ## Testy
 
@@ -136,4 +287,6 @@ Testy jednostkowe obejmują m.in. walidację wyników meczów i formularza turni
 
 ## Wdrożenie
 
-<!-- TODO: opis wdrożenia -->
+**Adres:** <!-- TODO: link do wdrożonej aplikacji -->
+
+<!-- TODO: opis wdrożenia (serwer, Docker Compose, HTTPS, SMTP) -->
