@@ -27,6 +27,16 @@ INSERT INTO tournaments (id, organizer_id, name, description, location, starts_a
     (3, 1, 'Turniej Halloweenowy 2026', 'Szybki turniej na 4 graczy.', 'Gdańsk, Triple Twenty Club', '2026-10-31 19:00+01', '2026-10-30 23:59+01', 4, 301, 'double_out', 3, 'HALL26', 'finished'),
     (4, 1, 'Grand Prix Gdańska', NULL, 'Gdańsk, Triple Twenty Club', '2026-12-12 12:00+01', '2026-12-08 23:59+01', 16, 501, 'double_out', 4, 'GPGD26', 'draft');
 
+-- Turniej zawsze w przyszłości (daty liczone od dnia postawienia bazy), z otwartymi zapisami –
+-- do pokazania zapisu: gracz demo (player@dartarena.local) nie jest na niego zapisany.
+INSERT INTO tournaments (id, organizer_id, name, description, location, starts_at, registration_deadline, max_players, starting_score, finish_rule, legs_to_win, semifinal_legs_to_win, final_legs_to_win, bracket_format, invite_code, status) OVERRIDING SYSTEM VALUE VALUES
+    (5, 1, 'Otwarty Turniej w Wieliczce',
+     E'Turniej dla wszystkich – amatorów i zawodników z klubów.\nWpisowe 20 zł płatne na miejscu, nagrody dla najlepszej trójki.',
+     'Wieliczka, Remiza OSP, ul. Słowackiego 12',
+     date_trunc('day', now()) + interval '21 days 18 hours',
+     date_trunc('day', now()) + interval '20 days 23 hours 59 minutes',
+     8, 501, 'double_out', 3, 4, 5, 'double_elimination', 'WIEL26', 'open');
+
 INSERT INTO tournament_participants (tournament_id, user_id, seed, registered_at) VALUES
     (1, 2, 1, '2026-10-20 10:00+02'),
     (1, 3, 2, '2026-10-20 11:15+02'),
@@ -44,7 +54,11 @@ INSERT INTO tournament_participants (tournament_id, user_id, seed, registered_at
     (3, 4, 1, '2026-10-25 12:00+02'),
     (3, 6, 2, '2026-10-25 13:00+02'),
     (3, 2, 3, '2026-10-26 09:00+01'),
-    (3, 7, 4, '2026-10-27 17:30+01');
+    (3, 7, 4, '2026-10-27 17:30+01'),
+    (5, 3, NULL, now() - interval '2 days'),
+    (5, 4, NULL, now() - interval '1 day'),
+    (5, 6, NULL, now() - interval '20 hours'),
+    (5, 7, NULL, now() - interval '3 hours');
 
 INSERT INTO matches (id, tournament_id, round, position, player1_id, player2_id, player1_legs, player2_legs, winner_id, status, played_at) OVERRIDING SYSTEM VALUE VALUES
     (1,  1, 1, 1, 2,    9,    3,    1,    2,    'finished', '2026-11-04 18:30+01'),
